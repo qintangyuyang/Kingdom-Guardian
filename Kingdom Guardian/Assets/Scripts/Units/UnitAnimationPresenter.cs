@@ -1,0 +1,192 @@
+using KingdomGuardian.Resources;
+using UnityEngine;
+
+namespace KingdomGuardian.Units
+{
+    /// <summary>
+    /// 唯一允许驱动单位 Animator 的组件。
+    /// 它负责把逻辑状态和工具类型映射到现有动画控制器的状态名。
+    /// Animator 仅负责表现，玩法代码不读取它的状态。
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class UnitAnimationPresenter : MonoBehaviour
+    {
+        [SerializeField] private Animator animator;
+
+        private UnitActor _actor;
+        private string _currentStateName;
+        private SpriteRenderer _spriteRenderer;
+        private int _appliedFacingSign;
+
+        public string CurrentStateName => _currentStateName;
+
+        private void Awake()
+        {
+            EnsureVisualReferences();
+        }
+
+        public void Initialize(UnitActor actor)
+        {
+            _actor = actor;
+            _currentStateName = null;
+            _appliedFacingSign = 0;
+            EnsureVisualReferences();
+            ApplyFacing(_actor.Movement.FacingDirectionX);
+            ShowIdle();
+        }
+
+        private void EnsureVisualReferences()
+        {
+            if (animator == null)
+            {
+                animator = GetComponentInChildren<Animator>(true);
+            }
+
+            if (_spriteRenderer == null)
+            {
+                _spriteRenderer = GetComponentInChildren<SpriteRenderer>(true);
+            }
+        }
+
+        private void Play(string stateName)
+        {
+            if (string.IsNullOrEmpty(stateName) || _currentStateName == stateName)
+            {
+                return;
+            }
+
+            EnsureVisualReferences();
+            if (animator == null)
+            {
+                return;
+            }
+
+            animator.Play(Animator.StringToHash(stateName), 0, 0f);
+            _currentStateName = stateName;
+        }
+
+        private void LateUpdate()
+        {
+            if (_actor == null)
+            {
+                return;
+            }
+
+            ApplyFacing(_actor.Movement.FacingDirectionX);
+        }
+
+        /// <summary>
+        /// 只通过 SpriteRenderer.flipX 水平翻转画面，不修改根节点缩放、碰撞体或选中高亮的缩放。
+        /// 纯竖直移动时保持上一次的水平朝向。
+        /// </summary>
+        private void ApplyFacing(float horizontalDirection)
+        {
+            int facingSign;
+            if (horizontalDirection < -0.001f)
+            {
+                facingSign = -1;
+            }
+            else if (horizontalDirection > 0.001f)
+            {
+                facingSign = 1;
+            }
+            else
+            {
+                return;
+            }
+
+            if (_appliedFacingSign == facingSign)
+            {
+                return;
+            }
+
+            EnsureVisualReferences();
+            if (_spriteRenderer == null)
+            {
+                return;
+            }
+
+            _spriteRenderer.flipX = facingSign < 0;
+            _appliedFacingSign = facingSign;
+        }
+
+        public void ShowIdle()
+        {
+            if (_actor == null)
+            {
+                return;
+            }
+
+            switch (_actor.Type)
+            {
+                case UnitType.Archer:
+                    Play("Archer_Idle");
+                    break;
+                case UnitType.Lancer:
+                    Play("Lancer_Idle");
+                    break;
+                case UnitType.Monk:
+                    Play("Monk_Idle");
+                    break;
+                case UnitType.Pawn:
+                    Play("Pawn_Idle");
+                    break;
+                case UnitType.Warrior:
+                    Play("Warrior_Idle");
+                    break;
+            }
+        }
+
+        public void ShowRun()
+        {
+            if (_actor == null)
+            {
+                return;
+            }
+
+            Play("Run");
+        }
+
+        public void ShowHeal()
+        {
+            if (_actor != null && _actor.Type == UnitType.Monk)
+            {
+                Play("Monk_Heal");
+            }
+        }
+
+        public void ShowWorkerTravel(ResourceType resourceType)
+        {
+            Play(WorkerStateName(resourceType, true));
+        }
+
+        public void ShowWorkerGather(ResourceType resourceType)
+        {
+            Play(WorkerStateName(resourceType, false));
+        }
+
+        private static string WorkerStateName(ResourceType resourceType, bool travelling)
+        {
+            string tool;
+            switch (resourceType)
+            {
+                case ResourceType.Gold:
+                    tool = "Pickaxe";
+                    break;
+                case ResourceType.Wood:
+                    tool = "Axe";
+                    break;
+                case ResourceType.Meat:
+                    tool = "Knife";
+                    break;
+                case ResourceType.Stone:
+                    tool = "Hammer";
+                    break;
+                default:
+                    return travelling ? "Run" : "Pawn_Idle";
+            }
+
+            return (travelling ? "Pawn_Run_" : "Pawn_Interact_") + tool;
+        }
+    }
+}

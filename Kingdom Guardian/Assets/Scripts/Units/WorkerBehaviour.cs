@@ -1,0 +1,118 @@
+using KingdomGuardian.Resources;
+using UnityEngine;
+
+namespace KingdomGuardian.Units
+{
+    /// <summary>工兵：忽略地面点击，只会移动到被点击的可用资源并采集。</summary>
+    public sealed class WorkerBehaviour : UnitBehaviourBase
+    {
+        private ResourceNode _gatherTarget;
+
+        public ResourceNode GatherTarget => _gatherTarget;
+
+        public override void Initialize(UnitActor actor)
+        {
+            base.Initialize(actor);
+            Actor.Presenter.ShowIdle();
+        }
+
+        public override bool TryHandleTap(in WorldTap tap)
+        {
+            var resource = tap.NearestResource;
+            if (resource == null || !resource.IsAvailable)
+            {
+                return false;
+            }
+
+            _gatherTarget = resource;
+            if (Actor.Movement.IsMoving)
+            {
+                Actor.Movement.Stop();
+            }
+            MoveToResource();
+            return true;
+        }
+
+        public override void HandleDefaultTap(in WorldTap tap)
+        {
+            // 有意忽略：工兵永不接受普通的移动命令。
+        }
+
+        public override void Tick(float deltaTime)
+        {
+            if (State == UnitState.MovingToResource)
+            {
+                TickMovingToResource();
+            }
+            else if (State == UnitState.Gathering)
+            {
+                if (!IsTargetAvailable())
+                {
+                    CancelGather();
+                }
+            }
+        }
+
+        private void MoveToResource()
+        {
+            if (!IsTargetAvailable())
+            {
+                CancelGather();
+                return;
+            }
+
+            var center = (Vector2)_gatherTarget.transform.position;
+            var selfPosition = Actor.Movement.Position;
+            var awayFromResource = selfPosition - center;
+            var distance = awayFromResource.magnitude;
+            var desiredDistance = Mathf.Max(0.1f, _gatherTarget.InteractionDistance);
+            var approachPoint = distance <= desiredDistance
+                ? selfPosition
+                : center + awayFromResource / distance * desiredDistance;
+
+            Actor.Movement.MoveTo(approachPoint);
+            SetState(UnitState.MovingToResource);
+            Actor.Presenter.ShowWorkerTravel(_gatherTarget.Type);
+        }
+
+        private void TickMovingToResource()
+        {
+            if (!IsTargetAvailable())
+            {
+                CancelGather();
+                return;
+            }
+
+            if (Actor.Movement.IsMoving)
+            {
+                return;
+            }
+
+            var distance = Vector2.Distance(Actor.Movement.Position, _gatherTarget.transform.position);
+            if (distance <= _gatherTarget.InteractionDistance + 0.15f)
+            {
+                Actor.Movement.Stop();
+                SetState(UnitState.Gathering);
+                Actor.Presenter.ShowWorkerGather(_gatherTarget.Type);
+            }
+            else
+            {
+                // 已停在交互距离之外（例如被碰撞体挡住了）。
+                CancelGather();
+            }
+        }
+
+        private bool IsTargetAvailable()
+        {
+            return _gatherTarget != null && _gatherTarget.IsAvailable;
+        }
+
+        private void CancelGather()
+        {
+            _gatherTarget = null;
+            Actor.Movement.Stop();
+            SetState(UnitState.Idle);
+            Actor.Presenter.ShowIdle();
+        }
+    }
+}

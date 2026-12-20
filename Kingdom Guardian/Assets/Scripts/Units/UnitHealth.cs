@@ -1,0 +1,81 @@
+using System;
+using UnityEngine;
+
+namespace KingdomGuardian.Units
+{
+    /// <summary>
+    /// 唯一允许修改单位血量的组件。
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class UnitHealth : MonoBehaviour
+    {
+        [SerializeField, Min(1f)] private float maxHealth = 100f;
+        [SerializeField, Min(0f)] private float currentHealth = 100f;
+
+        public float MaxHealth => maxHealth;
+        public float CurrentHealth => currentHealth;
+        public float MissingHealth => Mathf.Max(0f, maxHealth - currentHealth);
+        public bool IsAlive => currentHealth > 0f;
+        public bool IsFull => currentHealth >= maxHealth - 0.0001f;
+
+        /// <summary>事件参数：本生命组件、当前血量、最大血量。</summary>
+        public event Action<UnitHealth, float, float> HealthChanged;
+        public event Action<UnitHealth> Died;
+
+        private void Awake()
+        {
+            maxHealth = Mathf.Max(1f, maxHealth);
+            currentHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
+        }
+
+        public float TakeDamage(float amount)
+        {
+            if (amount <= 0f || !IsAlive)
+            {
+                return 0f;
+            }
+
+            var previous = currentHealth;
+            currentHealth = Mathf.Max(0f, currentHealth - amount);
+            NotifyIfChanged(previous);
+            if (previous > 0f && currentHealth <= 0f)
+            {
+                Died?.Invoke(this);
+            }
+            return previous - currentHealth;
+        }
+
+        public float Heal(float amount)
+        {
+            if (amount <= 0f || !IsAlive || IsFull)
+            {
+                return 0f;
+            }
+
+            var previous = currentHealth;
+            currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
+            NotifyIfChanged(previous);
+            return currentHealth - previous;
+        }
+
+        /// <summary>供初始化流程、复活逻辑和测试使用。</summary>
+        public void SetHealth(float newCurrentHealth)
+        {
+            var previous = currentHealth;
+            currentHealth = Mathf.Clamp(newCurrentHealth, 0f, maxHealth);
+            NotifyIfChanged(previous);
+            if (previous > 0f && currentHealth <= 0f)
+            {
+                Died?.Invoke(this);
+            }
+        }
+
+        private void NotifyIfChanged(float previous)
+        {
+            if (!Mathf.Approximately(previous, currentHealth))
+            {
+                HealthChanged?.Invoke(this, currentHealth, maxHealth);
+            }
+        }
+    }
+}

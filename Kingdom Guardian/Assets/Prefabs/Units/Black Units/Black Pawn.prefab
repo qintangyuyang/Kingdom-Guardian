@@ -115,6 +115,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8918262965850645962}
+  - component: {fileID: 2212536272598158001}
   - component: {fileID: 8242576134300409355}
   - component: {fileID: 5337780944714524057}
   - component: {fileID: 7212953001164321479}
@@ -146,6 +147,18 @@ Transform:
   - {fileID: 106991312217504364}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!210 &2212536272598158001
+SortingGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5054534982589305082}
+  m_Enabled: 1
+  m_SortingLayerID: 1739718929
+  m_SortingLayer: 4
+  m_SortingOrder: 0
+  m_SortAtRoot: 0
 --- !u!50 &8242576134300409355
 Rigidbody2D:
   serializedVersion: 4

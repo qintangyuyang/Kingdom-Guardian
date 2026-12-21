@@ -41,3 +41,21 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Ground
+    uniqueID: 1889988975
+    locked: 0
+  - name: temp
+    uniqueID: 984591467
+    locked: 0
+  - name: Road
+    uniqueID: 2308720393
+    locked: 0
+  - name: Road1
+    uniqueID: 3861261681
+    locked: 0
+  - name: Grass
+    uniqueID: 1948852341
+    locked: 0
+  - name: instance
+    uniqueID: 1739718929
+    locked: 0

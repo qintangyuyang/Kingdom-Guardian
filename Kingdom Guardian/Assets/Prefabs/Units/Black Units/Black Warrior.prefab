@@ -117,7 +117,7 @@ GameObject:
   - component: {fileID: 5939421016919143511}
   - component: {fileID: 8336664581667082688}
   - component: {fileID: 6871190056667104802}
-  - component: {fileID: 6032187305168985464}
+  - component: {fileID: 3150401630497762866}
   - component: {fileID: 7106306016643417612}
   - component: {fileID: 4396562730438786119}
   - component: {fileID: 8309775248278804495}
@@ -156,7 +156,7 @@ SortingGroup:
   m_GameObject: {fileID: 5760352066801697784}
   m_Enabled: 1
   m_SortingLayerID: 1739718929
-  m_SortingLayer: 4
+  m_SortingLayer: 6
   m_SortingOrder: 0
   m_SortAtRoot: 0
 --- !u!50 &6871190056667104802
@@ -186,8 +186,8 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 1
   m_Constraints: 4
---- !u!70 &6032187305168985464
-CapsuleCollider2D:
+--- !u!61 &3150401630497762866
+BoxCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -218,9 +218,19 @@ CapsuleCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0, y: 0}
-  m_Size: {x: 0.58, y: 0.9}
-  m_Direction: 0
+  m_Offset: {x: -0.017102018, y: -0.30441642}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  serializedVersion: 2
+  m_Size: {x: 0.35696307, y: 0.124375224}
+  m_EdgeRadius: 0
 --- !u!114 &7106306016643417612
 MonoBehaviour:
   m_ObjectHideFlags: 0

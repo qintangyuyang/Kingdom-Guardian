@@ -65,9 +65,16 @@ namespace KingdomGuardian.Units
         public override void HandleDefaultTap(in WorldTap tap)
         {
             _healTarget = null;
-            Actor.Movement.MoveTo(tap.WorldPoint);
-            SetState(UnitState.Moving);
-            Actor.Presenter.ShowRun();
+            if (Actor.Movement.MoveTo(tap.WorldPoint) && Actor.Movement.IsMoving)
+            {
+                SetState(UnitState.Moving);
+                Actor.Presenter.ShowRun();
+            }
+            else
+            {
+                SetState(UnitState.Idle);
+                Actor.Presenter.ShowIdle();
+            }
         }
 
         public override void Tick(float deltaTime)
@@ -131,14 +138,14 @@ namespace KingdomGuardian.Units
                 return;
             }
 
-            var awayFromTarget = selfPosition - targetPosition;
-            if (awayFromTarget.sqrMagnitude < 0.000001f)
-            {
-                awayFromTarget = Vector2.left;
-            }
-            var approachPoint = targetPosition + awayFromTarget.normalized * healStopDistance;
             _approachTargetPosition = targetPosition;
-            Actor.Movement.MoveTo(approachPoint);
+            // 在治疗范围内选择最近的可站立站位，避免目标贴墙时径向量出的治疗点不可走。
+            var maxStandDistance = Mathf.Max(0.1f, healRange - 0.05f);
+            if (!Actor.Movement.MoveIntoRange(targetPosition, healStopDistance, maxStandDistance))
+            {
+                CancelHeal();
+                return;
+            }
             SetState(UnitState.ApproachingHealTarget);
             Actor.Presenter.ShowRun();
         }

@@ -16,9 +16,16 @@ namespace KingdomGuardian.Units
 
         public override void HandleDefaultTap(in WorldTap tap)
         {
-            Actor.Movement.MoveTo(tap.WorldPoint);
-            SetState(UnitState.Moving);
-            Actor.Presenter.ShowRun();
+            if (Actor.Movement.MoveTo(tap.WorldPoint) && Actor.Movement.IsMoving)
+            {
+                SetState(UnitState.Moving);
+                Actor.Presenter.ShowRun();
+            }
+            else
+            {
+                SetState(UnitState.Idle);
+                Actor.Presenter.ShowIdle();
+            }
         }
 
         public override void Tick(float deltaTime)

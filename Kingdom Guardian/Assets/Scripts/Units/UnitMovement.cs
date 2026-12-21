@@ -1,31 +1,43 @@
 using System;
+using System.Collections.Generic;
+using KingdomGuardian.Navigation;
 using UnityEngine;
 
 namespace KingdomGuardian.Units
 {
     /// <summary>
     /// 唯一允许移动单位根节点的组件。
-    /// 当前移动实现为基于 Rigidbody2D 的直线移动。
+    /// 接收世界坐标命令后，用子格 A* 规划路径，再以 Rigidbody2D 依次跟随路径点。
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Rigidbody2D))]
-    public sealed class UnitMovement : MonoBehaviour
+public sealed class UnitMovement : MonoBehaviour
     {
+        private const float IntermediateWaypointTolerance = 0.01f;
+
         [SerializeField, Min(0.01f)] private float moveSpeed = 2.5f;
         [SerializeField, Min(0.001f)] private float arriveDistance = 0.05f;
+        [SerializeField, Min(0.05f)] private float maxGoalSnapDistance = NavigationMap.DefaultGoalSnapDistance;
+        [SerializeField, Min(0.05f)] private float maxStartSnapDistance = NavigationMap.DefaultStartSnapDistance;
 
+        private readonly List<Vector2> _waypoints = new List<Vector2>(64);
         private Rigidbody2D _body;
+        private BoxCollider2D _footprintCollider;
+        private int _waypointIndex;
+        private bool _missingColliderReported;
 
         public bool IsMoving { get; private set; }
         public Vector2 Destination { get; private set; }
         public float MoveSpeed => moveSpeed;
         public float ArriveDistance => arriveDistance;
+        public float MaxGoalSnapDistance => maxGoalSnapDistance;
+        public int RemainingWaypoints => Mathf.Max(0, _waypoints.Count - _waypointIndex);
         public Vector2 Position => _body != null ? _body.position : (Vector2)transform.position;
 
         /// <summary>最近一次水平移动方向：-1 表示向左，1 表示向右；纯竖直移动不改变该值。</summary>
         public float FacingDirectionX { get; private set; } = 1f;
 
-        /// <summary>只在到达目的地时触发，调用 Stop 取消移动不会触发。</summary>
+        /// <summary>只在到达最终目的地时触发，调用 Stop 取消移动不会触发。</summary>
         public event Action<UnitMovement> Arrived;
 
         private void Awake()
@@ -39,7 +51,11 @@ namespace KingdomGuardian.Units
             Destination = _body.position;
         }
 
-        public void MoveTo(Vector2 destination)
+        /// <summary>
+        /// 请求移动到世界坐标。目的地会被修正到最近的可站立格；
+        /// 返回 false 表示没有可用路径，单位保持停止，不会穿过红色阻挡。
+        /// </summary>
+        public bool MoveTo(Vector2 destination)
         {
             if (_body == null)
             {
@@ -47,29 +63,95 @@ namespace KingdomGuardian.Units
             }
 
             Destination = destination;
-            var delta = destination - _body.position;
-            if (delta.sqrMagnitude <= arriveDistance * arriveDistance)
+            if (!TryResolveFootprint(out var navigationFootprint))
             {
                 Stop();
-                return;
+                return false;
             }
 
-            if (delta.x < -0.001f)
+            if (!NavigationService.TryFindPath(
+                    navigationFootprint,
+                    _body.position,
+                    destination,
+                    _waypoints,
+                    out var actualDestination,
+                    maxGoalSnapDistance,
+                    maxStartSnapDistance))
             {
-                FacingDirectionX = -1f;
+                Stop();
+                return false;
             }
-            else if (delta.x > 0.001f)
-            {
-                FacingDirectionX = 1f;
-            }
-            IsMoving = true;
-            _body.WakeUp();
+
+            return ApplyPlannedPath(actualDestination);
         }
 
-        /// <summary>立即取消当前移动目的地。</summary>
+        /// <summary>
+        /// 请求移动到目标周围的可站立范围，用于采集、治疗等不需要踩在目标中心上的命令。
+        /// desiredDistance 用于选择最接近期望距离的站位，maxTargetDistance 是允许的最远距离。
+        /// </summary>
+        public bool MoveIntoRange(Vector2 targetCenter, float desiredDistance, float maxTargetDistance)
+        {
+            if (_body == null)
+            {
+                _body = GetComponent<Rigidbody2D>();
+            }
+
+            Destination = targetCenter;
+            if (!TryResolveFootprint(out var navigationFootprint))
+            {
+                Stop();
+                return false;
+            }
+
+            var away = _body.position - targetCenter;
+            if (away.sqrMagnitude < 0.000001f)
+            {
+                away = Vector2.left;
+            }
+            var preferredPoint = targetCenter + away.normalized * Mathf.Max(0f, desiredDistance);
+            if (!NavigationService.TryFindPathNearTarget(
+                    navigationFootprint,
+                    _body.position,
+                    targetCenter,
+                    maxTargetDistance,
+                    preferredPoint,
+                    _waypoints,
+                    out var actualDestination,
+                    maxStartSnapDistance))
+            {
+                Stop();
+                return false;
+            }
+
+            return ApplyPlannedPath(actualDestination);
+        }
+
+        private bool ApplyPlannedPath(Vector2 actualDestination)
+        {
+            Destination = actualDestination;
+            _waypointIndex = 0;
+            AdvancePastReachedWaypoints();
+            if (_waypointIndex >= _waypoints.Count)
+            {
+                IsMoving = false;
+                _waypoints.Clear();
+                _waypointIndex = 0;
+                _body.velocity = Vector2.zero;
+                return true;
+            }
+
+            ApplyFacing(_waypoints[_waypointIndex].x - _body.position.x);
+            IsMoving = true;
+            _body.WakeUp();
+            return true;
+        }
+
+        /// <summary>立即取消当前移动目的地和剩余路径。</summary>
         public void Stop()
         {
             IsMoving = false;
+            _waypoints.Clear();
+            _waypointIndex = 0;
             if (_body != null)
             {
                 _body.velocity = Vector2.zero;
@@ -89,22 +171,83 @@ namespace KingdomGuardian.Units
                 return;
             }
 
-            var toDestination = Destination - _body.position;
-            var distance = toDestination.magnitude;
-            if (distance <= arriveDistance)
+            while (_waypointIndex < _waypoints.Count)
             {
-                IsMoving = false;
-                _body.velocity = Vector2.zero;
-                Arrived?.Invoke(this);
+                var toWaypoint = _waypoints[_waypointIndex] - _body.position;
+                var isFinalWaypoint = _waypointIndex == _waypoints.Count - 1;
+                var tolerance = isFinalWaypoint ? arriveDistance : Mathf.Min(arriveDistance, IntermediateWaypointTolerance);
+                if (toWaypoint.sqrMagnitude <= tolerance * tolerance)
+                {
+                    _waypointIndex++;
+                    continue;
+                }
+
+                ApplyFacing(toWaypoint.x);
+                // 接近中间路径点时降低速度，确保实际根节点抵达格心后再转向。
+                var speed = Mathf.Min(moveSpeed, toWaypoint.magnitude / Time.fixedDeltaTime);
+                _body.velocity = toWaypoint.normalized * speed;
                 return;
             }
 
-            _body.velocity = (toDestination / distance) * moveSpeed;
+            IsMoving = false;
+            _waypoints.Clear();
+            _waypointIndex = 0;
+            _body.velocity = Vector2.zero;
+            Arrived?.Invoke(this);
+        }
+
+        private void AdvancePastReachedWaypoints()
+        {
+            var threshold = arriveDistance * arriveDistance;
+            while (_waypointIndex < _waypoints.Count)
+            {
+                var isFinalWaypoint = _waypointIndex == _waypoints.Count - 1;
+                var tolerance = isFinalWaypoint ? threshold : Mathf.Min(threshold, IntermediateWaypointTolerance * IntermediateWaypointTolerance);
+                if ((_waypoints[_waypointIndex] - _body.position).sqrMagnitude > tolerance)
+                {
+                    break;
+                }
+                _waypointIndex++;
+            }
+        }
+
+        private void ApplyFacing(float deltaX)
+        {
+            if (deltaX < -0.001f)
+            {
+                FacingDirectionX = -1f;
+            }
+            else if (deltaX > 0.001f)
+            {
+                FacingDirectionX = 1f;
+            }
+        }
+
+        private bool TryResolveFootprint(out AgentFootprint footprint)
+        {
+            footprint = default;
+            if (_footprintCollider == null)
+            {
+                _footprintCollider = GetComponent<BoxCollider2D>();
+            }
+            if (_footprintCollider == null)
+            {
+                if (!_missingColliderReported)
+                {
+                    _missingColliderReported = true;
+                    Debug.LogError("UnitMovement 需要根节点上的 BoxCollider2D 来计算寻路通行体积。", this);
+                }
+                return false;
+            }
+            footprint = AgentFootprint.FromCollider(_footprintCollider, transform);
+            return true;
         }
 
         private void OnDisable()
         {
             IsMoving = false;
+            _waypoints.Clear();
+            _waypointIndex = 0;
             if (_body != null)
             {
                 _body.velocity = Vector2.zero;

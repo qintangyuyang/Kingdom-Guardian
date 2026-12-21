@@ -66,11 +66,20 @@ namespace KingdomGuardian.Units
             var awayFromResource = selfPosition - center;
             var distance = awayFromResource.magnitude;
             var desiredDistance = Mathf.Max(0.1f, _gatherTarget.InteractionDistance);
-            var approachPoint = distance <= desiredDistance
-                ? selfPosition
-                : center + awayFromResource / distance * desiredDistance;
+            if (distance <= desiredDistance)
+            {
+                Actor.Movement.Stop();
+                SetState(UnitState.Gathering);
+                Actor.Presenter.ShowWorkerGather(_gatherTarget.Type);
+                return;
+            }
 
-            Actor.Movement.MoveTo(approachPoint);
+            // 寻路会在资源周围的圆环里选可达站位，避免径向站位恰好落在红色阻挡或资源碰撞体里。
+            if (!Actor.Movement.MoveIntoRange(center, desiredDistance, desiredDistance + 0.05f))
+            {
+                CancelGather();
+                return;
+            }
             SetState(UnitState.MovingToResource);
             Actor.Presenter.ShowWorkerTravel(_gatherTarget.Type);
         }

@@ -9,10 +9,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4962028570534585603}
-  - component: {fileID: 1555034037163491626}
-  - component: {fileID: 7452668352218904114}
+  - component: {fileID: 2500132555667857943}
   m_Layer: 0
-  m_Name: Resource_Stone
+  m_Name: Resource_Stone 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34,8 +33,8 @@ Transform:
   - {fileID: 3965274987999539299}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!58 &1555034037163491626
-CircleCollider2D:
+--- !u!61 &2500132555667857943
+BoxCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -66,24 +65,19 @@ CircleCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: 0.0015289634, y: -0.009173498}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
   serializedVersion: 2
-  m_Radius: 0.3
---- !u!114 &7452668352218904114
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 53967871624306233}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4d450c3caaed5fa42b2a10a8b2f64aed, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  resourceType: 2
-  interactionDistance: 0.9
-  available: 1
+  m_Size: {x: 0.59634686, y: 0.46791258}
+  m_EdgeRadius: 0
 --- !u!1 &6003782583286480866
 GameObject:
   m_ObjectHideFlags: 0
@@ -157,7 +151,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 4
-  m_Sprite: {fileID: 21300000, guid: de18d07cf2b94ed4e91eda2962e901c5, type: 3}
+  m_Sprite: {fileID: 21300000, guid: d17dae3a6fdc4cc4aafc5c1b4b81f3bf, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace KingdomGuardian.Units
 {
-    /// <summary>工兵：忽略地面点击，只会移动到被点击的可用资源并采集。</summary>
+    /// <summary>工兵：忽略地面点击，只会移动到被点击的可用资源（金矿、树、羊）并采集。</summary>
     public sealed class WorkerBehaviour : UnitBehaviourBase
     {
         private ResourceNode _gatherTarget;
@@ -19,7 +19,7 @@ namespace KingdomGuardian.Units
         public override bool TryHandleTap(in WorldTap tap)
         {
             var resource = tap.NearestResource;
-            if (resource == null || !resource.IsAvailable)
+            if (resource == null || !resource.IsAvailable || !IsGatherable(resource.Type))
             {
                 return false;
             }
@@ -113,7 +113,12 @@ namespace KingdomGuardian.Units
 
         private bool IsTargetAvailable()
         {
-            return _gatherTarget != null && _gatherTarget.IsAvailable;
+            return _gatherTarget != null && _gatherTarget.IsAvailable && IsGatherable(_gatherTarget.Type);
+        }
+
+        private static bool IsGatherable(ResourceType type)
+        {
+            return type == ResourceType.Gold || type == ResourceType.Wood || type == ResourceType.Sheep;
         }
 
         private void CancelGather()

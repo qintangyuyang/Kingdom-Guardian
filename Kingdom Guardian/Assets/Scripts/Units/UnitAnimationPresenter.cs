@@ -176,11 +176,8 @@ namespace KingdomGuardian.Units
                 case ResourceType.Wood:
                     tool = "Axe";
                     break;
-                case ResourceType.Meat:
+                case ResourceType.Sheep:
                     tool = "Knife";
-                    break;
-                case ResourceType.Stone:
-                    tool = "Hammer";
                     break;
                 default:
                     return travelling ? "Run" : "Pawn_Idle";

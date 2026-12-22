@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13b75c95f34a00d4e8c04f76b73312e6, type: 3}
+  m_Name: Water Rocks_02
+  m_EditorClassIdentifier: 
+  m_AnimatedSprites:
+  - {fileID: 169986330, guid: 5144e4c9bcf92c446bd7f5c5e1f0713d, type: 3}
+  - {fileID: 1672008486, guid: 5144e4c9bcf92c446bd7f5c5e1f0713d, type: 3}
+  - {fileID: -866070343, guid: 5144e4c9bcf92c446bd7f5c5e1f0713d, type: 3}
+  - {fileID: -1661596628, guid: 5144e4c9bcf92c446bd7f5c5e1f0713d, type: 3}
+  - {fileID: -1959237307, guid: 5144e4c9bcf92c446bd7f5c5e1f0713d, type: 3}
+  - {fileID: -1426932731, guid: 5144e4c9bcf92c446bd7f5c5e1f0713d, type: 3}
+  - {fileID: 1781992402, guid: 5144e4c9bcf92c446bd7f5c5e1f0713d, type: 3}
+  - {fileID: 547388214, guid: 5144e4c9bcf92c446bd7f5c5e1f0713d, type: 3}
+  - {fileID: 1019726741, guid: 5144e4c9bcf92c446bd7f5c5e1f0713d, type: 3}
+  - {fileID: 1483408633, guid: 5144e4c9bcf92c446bd7f5c5e1f0713d, type: 3}
+  - {fileID: -930788916, guid: 5144e4c9bcf92c446bd7f5c5e1f0713d, type: 3}
+  - {fileID: 384449990, guid: 5144e4c9bcf92c446bd7f5c5e1f0713d, type: 3}
+  - {fileID: 1914272258, guid: 5144e4c9bcf92c446bd7f5c5e1f0713d, type: 3}
+  - {fileID: -976223000, guid: 5144e4c9bcf92c446bd7f5c5e1f0713d, type: 3}
+  - {fileID: 2047793414, guid: 5144e4c9bcf92c446bd7f5c5e1f0713d, type: 3}
+  - {fileID: 975649058, guid: 5144e4c9bcf92c446bd7f5c5e1f0713d, type: 3}
+  m_MinSpeed: 7
+  m_MaxSpeed: 13
+  m_AnimationStartTime: 0
+  m_AnimationStartFrame: 0
+  m_TileColliderType: 0
+  m_TileAnimationFlags: 0

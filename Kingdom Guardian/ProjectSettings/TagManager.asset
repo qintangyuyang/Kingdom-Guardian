@@ -41,6 +41,12 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Water BG
+    uniqueID: 3603553417
+    locked: 0
+  - name: Water Foam
+    uniqueID: 369913913
+    locked: 0
   - name: Ground
     uniqueID: 1889988975
     locked: 0

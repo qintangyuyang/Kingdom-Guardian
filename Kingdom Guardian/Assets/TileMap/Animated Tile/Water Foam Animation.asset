@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13b75c95f34a00d4e8c04f76b73312e6, type: 3}
+  m_Name: Water Foam Animation
+  m_EditorClassIdentifier: 
+  m_AnimatedSprites:
+  - {fileID: 1941546123, guid: ecf00e7e6bc34d64dac6152259a99182, type: 3}
+  - {fileID: 839365921, guid: ecf00e7e6bc34d64dac6152259a99182, type: 3}
+  - {fileID: 780062587, guid: ecf00e7e6bc34d64dac6152259a99182, type: 3}
+  - {fileID: 1941115735, guid: ecf00e7e6bc34d64dac6152259a99182, type: 3}
+  - {fileID: 372796498, guid: ecf00e7e6bc34d64dac6152259a99182, type: 3}
+  - {fileID: -56940856, guid: ecf00e7e6bc34d64dac6152259a99182, type: 3}
+  - {fileID: -1901037106, guid: ecf00e7e6bc34d64dac6152259a99182, type: 3}
+  - {fileID: 773749333, guid: ecf00e7e6bc34d64dac6152259a99182, type: 3}
+  - {fileID: -1047913191, guid: ecf00e7e6bc34d64dac6152259a99182, type: 3}
+  - {fileID: 1377982157, guid: ecf00e7e6bc34d64dac6152259a99182, type: 3}
+  - {fileID: -63526735, guid: ecf00e7e6bc34d64dac6152259a99182, type: 3}
+  - {fileID: 1268718815, guid: ecf00e7e6bc34d64dac6152259a99182, type: 3}
+  - {fileID: -1965827272, guid: ecf00e7e6bc34d64dac6152259a99182, type: 3}
+  - {fileID: -1541041938, guid: ecf00e7e6bc34d64dac6152259a99182, type: 3}
+  - {fileID: -1161462898, guid: ecf00e7e6bc34d64dac6152259a99182, type: 3}
+  - {fileID: 809677731, guid: ecf00e7e6bc34d64dac6152259a99182, type: 3}
+  m_MinSpeed: 7
+  m_MaxSpeed: 13
+  m_AnimationStartTime: 0
+  m_AnimationStartFrame: 0
+  m_TileColliderType: 0
+  m_TileAnimationFlags: 0

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using KingdomGuardian.Resources;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
@@ -257,6 +258,11 @@ namespace KingdomGuardian.Navigation
                     continue;
                 }
                 if (collider.GetComponentInParent<Tilemap>() != null)
+                {
+                    continue;
+                }
+                // 羊等自主移动的资源不能烘焙成静态障碍，否则它们离开后原位置仍被寻路视为被占。
+                if (collider.GetComponentInParent<SheepBehaviour>() != null)
                 {
                     continue;
                 }

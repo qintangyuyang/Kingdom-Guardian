@@ -117,6 +117,7 @@ GameObject:
   - component: {fileID: 4445977694230290169}
   - component: {fileID: 6820437440379828837}
   - component: {fileID: 1819681399241180304}
+  - component: {fileID: 2465065585281562280}
   m_Layer: 0
   m_Name: Resource_Meat
   m_TagString: Untagged
@@ -190,3 +191,33 @@ MonoBehaviour:
   resourceType: 3
   interactionDistance: 0.9
   available: 1
+--- !u!114 &2465065585281562280
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2066766309172798706}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50531151336e7a344a428eed5e275d67, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  animator: {fileID: 2107616905465978686}
+  spriteRenderer: {fileID: 5015065470448693955}
+  roamArea:
+    serializedVersion: 2
+    x: -16.75
+    y: -12
+    width: 6.125
+    height: 4.5
+  navigationFootprintSize: 0.5
+  moveSpeed: 0.45
+  arriveDistance: 0.03
+  minMoveDistance: 0.45
+  maxMoveDistance: 1.8
+  idleMinDuration: 1.2
+  idleMaxDuration: 3
+  grazeMinDuration: 1.8
+  grazeMaxDuration: 4.2
+  randomSeed: 0

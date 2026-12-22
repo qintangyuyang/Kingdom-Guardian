@@ -5,8 +5,8 @@ using UnityEngine.EventSystems;
 namespace KingdomGuardian.Control
 {
     /// <summary>
-    /// 把触摸或鼠标输入转换成统一的地图点击事件。
-    /// 它不关心单位、移动或游戏规则。
+    /// 把触摸或鼠标输入转换成统一的地图点击与拖动事件。
+    /// 单指短按产生 Tap；越过轻触阈值后改为拖动并停止产生 Tap。多指时只跟踪第一根有效手指。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class PlayerInputReader : MonoBehaviour
@@ -14,28 +14,61 @@ namespace KingdomGuardian.Control
         [SerializeField, Min(1f)] private float tapMaxMovementPixels = 24f;
         [SerializeField, Min(0.05f)] private float tapMaxDurationSeconds = 0.5f;
 
+        /// <summary>指针短按地图；参数为屏幕坐标和指针编号。</summary>
         public event Action<Vector2, int> Tap;
 
-        private bool _trackingMouse;
-        private Vector2 _mouseStart;
-        private float _mouseStartTime;
-        private bool _mouseInvalid;
+        /// <summary>指针开始拖动；参数为指针编号。</summary>
+        public event Action<int> DragStarted;
 
-        private int _activeFingerId = -1;
-        private Vector2 _touchStart;
-        private float _touchStartTime;
-        private bool _touchInvalid;
+        /// <summary>拖动中的本次屏幕像素增量与指针编号。</summary>
+        public event Action<Vector2, int> DragMoved;
+
+        /// <summary>指针拖动结束；参数为指针编号。</summary>
+        public event Action<int> DragEnded;
+
+        private readonly PointerGestureTracker _mouseTracker = new PointerGestureTracker();
+        private readonly PointerGestureTracker _touchTracker = new PointerGestureTracker();
+
+        public bool IsDragging => _mouseTracker.IsDragging || _touchTracker.IsDragging;
+        public float DragStartThresholdPixels => tapMaxMovementPixels;
+
+        private void Awake()
+        {
+            ApplyGestureSettings();
+            _mouseTracker.DragStarted += ForwardDragStarted;
+            _mouseTracker.DragMoved += ForwardDragMoved;
+            _mouseTracker.DragEnded += ForwardDragEnded;
+            _mouseTracker.Tap += ForwardTap;
+            _touchTracker.DragStarted += ForwardDragStarted;
+            _touchTracker.DragMoved += ForwardDragMoved;
+            _touchTracker.DragEnded += ForwardDragEnded;
+            _touchTracker.Tap += ForwardTap;
+        }
+
+        private void OnValidate()
+        {
+            ApplyGestureSettings();
+        }
+
+        private void ApplyGestureSettings()
+        {
+            _mouseTracker.TapMaxMovementPixels = tapMaxMovementPixels;
+            _mouseTracker.TapMaxDurationSeconds = tapMaxDurationSeconds;
+            _touchTracker.TapMaxMovementPixels = tapMaxMovementPixels;
+            _touchTracker.TapMaxDurationSeconds = tapMaxDurationSeconds;
+        }
 
         private void Update()
         {
             if (Input.touchCount > 0)
             {
-                _trackingMouse = false;
+                // 鼠标在编辑器里模拟触摸时只保留触摸通道，避免同一指针被处理两次。
+                _mouseTracker.Cancel();
                 TrackTouches();
                 return;
             }
 
-            _activeFingerId = -1;
+            _touchTracker.Cancel();
             TrackMouse();
         }
 
@@ -43,67 +76,56 @@ namespace KingdomGuardian.Control
         {
             if (Input.GetMouseButtonDown(0))
             {
-                _trackingMouse = true;
-                _mouseStart = Input.mousePosition;
-                _mouseStartTime = Time.unscaledTime;
-                _mouseInvalid = IsPointerOverUI(-1);
+                _mouseTracker.Begin(-1, Input.mousePosition, IsPointerOverUI(-1), Time.unscaledTime);
             }
 
-            if (!_trackingMouse)
+            if (!_mouseTracker.IsTracking)
             {
                 return;
             }
 
             var current = (Vector2)Input.mousePosition;
-            if (Vector2.Distance(_mouseStart, current) > tapMaxMovementPixels || Time.unscaledTime - _mouseStartTime > tapMaxDurationSeconds)
-            {
-                _mouseInvalid = true;
-            }
-
             if (Input.GetMouseButtonUp(0))
             {
-                if (!_mouseInvalid)
-                {
-                    Tap?.Invoke(current, -1);
-                }
-                _trackingMouse = false;
+                _mouseTracker.End(current, Time.unscaledTime);
             }
-            else if (!Input.GetMouseButton(0))
+            else if (Input.GetMouseButton(0))
             {
-                _trackingMouse = false;
+                _mouseTracker.Move(current, Time.unscaledTime);
+            }
+            else
+            {
+                _mouseTracker.Cancel();
             }
         }
 
         private void TrackTouches()
         {
-            if (_activeFingerId < 0)
+            if (!_touchTracker.IsTracking)
             {
                 for (var i = 0; i < Input.touchCount; i++)
                 {
                     var candidate = Input.GetTouch(i);
-                    if (candidate.phase != TouchPhase.Began)
+                    if (candidate.phase == TouchPhase.Began)
                     {
-                        continue;
+                        _touchTracker.Begin(candidate.fingerId, candidate.position,
+                            IsPointerOverUI(candidate.fingerId), Time.unscaledTime);
+                        break;
                     }
-
-                    _activeFingerId = candidate.fingerId;
-                    _touchStart = candidate.position;
-                    _touchStartTime = Time.unscaledTime;
-                    _touchInvalid = IsPointerOverUI(candidate.fingerId);
-                    break;
                 }
             }
 
-            if (_activeFingerId < 0)
+            if (!_touchTracker.IsTracking)
             {
                 return;
             }
 
+            var pointerId = _touchTracker.PointerId;
             var found = false;
             for (var i = 0; i < Input.touchCount; i++)
             {
                 var touch = Input.GetTouch(i);
-                if (touch.fingerId != _activeFingerId)
+                if (touch.fingerId != pointerId)
                 {
                     continue;
                 }
@@ -111,31 +133,43 @@ namespace KingdomGuardian.Control
                 found = true;
                 if (touch.phase == TouchPhase.Moved || touch.phase == TouchPhase.Stationary)
                 {
-                    if (Vector2.Distance(_touchStart, touch.position) > tapMaxMovementPixels
-                        || Time.unscaledTime - _touchStartTime > tapMaxDurationSeconds)
-                    {
-                        _touchInvalid = true;
-                    }
+                    _touchTracker.Move(touch.position, Time.unscaledTime);
                 }
                 else if (touch.phase == TouchPhase.Ended)
                 {
-                    if (!_touchInvalid)
-                    {
-                        Tap?.Invoke(touch.position, touch.fingerId);
-                    }
-                    _activeFingerId = -1;
+                    _touchTracker.End(touch.position, Time.unscaledTime);
                 }
                 else if (touch.phase == TouchPhase.Canceled)
                 {
-                    _activeFingerId = -1;
+                    _touchTracker.Cancel();
                 }
                 break;
             }
 
             if (!found)
             {
-                _activeFingerId = -1;
+                _touchTracker.Cancel();
             }
+        }
+
+        private void ForwardTap(Vector2 position, int pointerId)
+        {
+            Tap?.Invoke(position, pointerId);
+        }
+
+        private void ForwardDragStarted(int pointerId)
+        {
+            DragStarted?.Invoke(pointerId);
+        }
+
+        private void ForwardDragMoved(Vector2 delta, int pointerId)
+        {
+            DragMoved?.Invoke(delta, pointerId);
+        }
+
+        private void ForwardDragEnded(int pointerId)
+        {
+            DragEnded?.Invoke(pointerId);
         }
 
         private static bool IsPointerOverUI(int pointerId)
@@ -145,8 +179,20 @@ namespace KingdomGuardian.Control
 
         private void OnDisable()
         {
-            _trackingMouse = false;
-            _activeFingerId = -1;
+            _mouseTracker.Cancel();
+            _touchTracker.Cancel();
+        }
+
+        private void OnDestroy()
+        {
+            _mouseTracker.DragStarted -= ForwardDragStarted;
+            _mouseTracker.DragMoved -= ForwardDragMoved;
+            _mouseTracker.DragEnded -= ForwardDragEnded;
+            _mouseTracker.Tap -= ForwardTap;
+            _touchTracker.DragStarted -= ForwardDragStarted;
+            _touchTracker.DragMoved -= ForwardDragMoved;
+            _touchTracker.DragEnded -= ForwardDragEnded;
+            _touchTracker.Tap -= ForwardTap;
         }
     }
 }

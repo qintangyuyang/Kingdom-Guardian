@@ -1,0 +1,118 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace KingdomGuardian.Resources
+{
+    /// <summary>
+    /// 玩家阵营的统一资源库存。UI 只读取和订阅，不直接维护资源数值。
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class PlayerResourceInventory : MonoBehaviour
+    {
+        [Header("开局资源")]
+        [SerializeField, Min(0)] private int startingGold = 100;
+        [SerializeField, Min(0)] private int startingWood = 60;
+        [SerializeField, Min(0)] private int startingSheep = 30;
+
+        private readonly Dictionary<ResourceType, int> _amounts = new Dictionary<ResourceType, int>();
+
+        public static PlayerResourceInventory Instance { get; private set; }
+
+        public event Action<ResourceType, int> Changed;
+
+        public int Gold => GetAmount(ResourceType.Gold);
+        public int Wood => GetAmount(ResourceType.Wood);
+        public int Sheep => GetAmount(ResourceType.Sheep);
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Instance = null;
+        }
+
+        private void Awake()
+        {
+            Instance = this;
+            ResetToStartingValues(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+
+        public int GetAmount(ResourceType type)
+        {
+            return _amounts.TryGetValue(type, out var amount) ? amount : 0;
+        }
+
+        public void Add(ResourceType type, int amount)
+        {
+            if (amount <= 0)
+            {
+                return;
+            }
+
+            SetAmount(type, GetAmount(type) + amount);
+        }
+
+        public bool TrySpend(ResourceType type, int amount)
+        {
+            if (amount <= 0)
+            {
+                return true;
+            }
+
+            var current = GetAmount(type);
+            if (current < amount)
+            {
+                return false;
+            }
+
+            SetAmount(type, current - amount);
+            return true;
+        }
+
+        public void SetAmount(ResourceType type, int amount)
+        {
+            amount = Mathf.Max(0, amount);
+            if (GetAmount(type) == amount)
+            {
+                return;
+            }
+
+            _amounts[type] = amount;
+            Changed?.Invoke(type, amount);
+        }
+
+        public void ResetToStartingValues(bool notify = true)
+        {
+            SetStartingAmount(ResourceType.Gold, startingGold, notify);
+            SetStartingAmount(ResourceType.Wood, startingWood, notify);
+            SetStartingAmount(ResourceType.Sheep, startingSheep, notify);
+        }
+
+        private void SetStartingAmount(ResourceType type, int amount, bool notify)
+        {
+            amount = Mathf.Max(0, amount);
+            if (notify)
+            {
+                SetAmount(type, amount);
+                return;
+            }
+
+            _amounts[type] = amount;
+        }
+
+        private void OnValidate()
+        {
+            startingGold = Mathf.Max(0, startingGold);
+            startingWood = Mathf.Max(0, startingWood);
+            startingSheep = Mathf.Max(0, startingSheep);
+        }
+    }
+}

@@ -66,6 +66,15 @@ namespace KingdomGuardian.Resources
         {
             EnsureReferences();
             InitializeRandom();
+        }
+
+        private void Start()
+        {
+            if (_initialized)
+            {
+                return;
+            }
+
             _initialized = true;
             ChooseNextState(null);
         }

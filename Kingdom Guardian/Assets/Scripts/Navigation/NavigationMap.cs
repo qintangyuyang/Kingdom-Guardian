@@ -115,19 +115,29 @@ namespace KingdomGuardian.Navigation
         {
             Tilemap ground = null;
             Tilemap dontMove = null;
-            var roots = SceneManager.GetActiveScene().GetRootGameObjects();
-            for (var i = 0; i < roots.Length; i++)
+
+            for (var sceneIndex = 0; sceneIndex < SceneManager.sceneCount; sceneIndex++)
             {
-                var maps = roots[i].GetComponentsInChildren<Tilemap>(true);
-                for (var j = 0; j < maps.Length; j++)
+                var scene = SceneManager.GetSceneAt(sceneIndex);
+                if (!scene.isLoaded)
                 {
-                    if (maps[j].name == "Ground")
+                    continue;
+                }
+
+                var roots = scene.GetRootGameObjects();
+                for (var rootIndex = 0; rootIndex < roots.Length; rootIndex++)
+                {
+                    var maps = roots[rootIndex].GetComponentsInChildren<Tilemap>(true);
+                    for (var mapIndex = 0; mapIndex < maps.Length; mapIndex++)
                     {
-                        ground = maps[j];
-                    }
-                    else if (maps[j].name == "DontMove")
-                    {
-                        dontMove = maps[j];
+                        if (maps[mapIndex].name == "Ground")
+                        {
+                            ground = maps[mapIndex];
+                        }
+                        else if (maps[mapIndex].name == "DontMove")
+                        {
+                            dontMove = maps[mapIndex];
+                        }
                     }
                 }
             }

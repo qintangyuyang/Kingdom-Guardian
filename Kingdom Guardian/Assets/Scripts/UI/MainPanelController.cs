@@ -32,6 +32,7 @@ namespace KingdomGuardian.UI
 
         [Header("选中单位面板")]
         [SerializeField] private GameObject unitPanel;
+        [SerializeField] private Image chooseImage;
         [SerializeField] private TMP_Text unitNameText;
         [SerializeField] private Slider healthSlider;
         [SerializeField] private TMP_Text hpText;
@@ -194,12 +195,13 @@ namespace KingdomGuardian.UI
         private void RefreshSelection(bool force)
         {
             var unit = _unitSelection != null ? _unitSelection.Current : null;
-            if (unit != null && !unit.IsAlive)
+            if (unit == null || !unit.IsAlive)
             {
                 unit = null;
             }
 
-            if (force || unit != _boundUnit)
+            // 已销毁的 Unity 对象也会与 null 相等，仍需清除上一个单位的面板。
+            if (force || !ReferenceEquals(unit, _boundUnit))
             {
                 BindSelectedUnit(unit);
             }
@@ -215,6 +217,12 @@ namespace KingdomGuardian.UI
         private void BindSelectedUnit(UnitActor unit)
         {
             _boundUnit = unit;
+
+            if (chooseImage != null)
+            {
+                chooseImage.sprite = unit != null ? unit.Portrait : null;
+                chooseImage.enabled = chooseImage.sprite != null;
+            }
 
             if (unit == null)
             {

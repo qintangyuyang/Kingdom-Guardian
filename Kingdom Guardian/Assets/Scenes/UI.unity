@@ -5398,6 +5398,7 @@ MonoBehaviour:
   tipText: {fileID: 1565687094}
   tipRefreshInterval: 6
   unitPanel: {fileID: 1219241822}
+  chooseImage: {fileID: 1779804894}
   unitNameText: {fileID: 1728174967}
   healthSlider: {fileID: 1936290205}
   hpText: {fileID: 2132351566}

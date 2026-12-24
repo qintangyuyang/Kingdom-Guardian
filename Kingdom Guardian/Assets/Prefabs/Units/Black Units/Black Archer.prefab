@@ -307,6 +307,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   unitType: 0
+  portrait: {fileID: 21300000, guid: e57a355253df1234984306dbb590dbdd, type: 3}
 --- !u!114 &2344904319147666963
 MonoBehaviour:
   m_ObjectHideFlags: 0

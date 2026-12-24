@@ -12,6 +12,7 @@ namespace KingdomGuardian.Units
     public sealed class UnitActor : MonoBehaviour
     {
         [SerializeField] private UnitType unitType = UnitType.Warrior;
+        [SerializeField, Tooltip("选中该单位时在主面板显示的头像。")] private Sprite portrait;
 
         private UnitHealth _health;
         private UnitMovement _movement;
@@ -19,6 +20,7 @@ namespace KingdomGuardian.Units
         private UnitSelectionHighlight _selectionHighlight;
 
         public UnitType Type => unitType;
+        public Sprite Portrait => portrait;
         public UnitBehaviourBase Behaviour { get; private set; }
 
         public UnitHealth Health

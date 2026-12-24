@@ -81,6 +81,10 @@ namespace KingdomGuardian.Units
                 Behaviour.Initialize(this);
             }
 
+            if (faction == UnitFaction.Enemy)
+            {
+                _health.Damaged += _presenter.PlayHitFlash;
+            }
             _health.Died += OnDied;
             if (!_health.IsAlive)
             {

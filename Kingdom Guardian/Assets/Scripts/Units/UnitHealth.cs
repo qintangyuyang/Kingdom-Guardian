@@ -21,6 +21,7 @@ namespace KingdomGuardian.Units
 
         /// <summary>事件参数：本生命组件、当前血量、最大血量。</summary>
         public event Action<UnitHealth, float, float> HealthChanged;
+        public event Action Damaged;
         public event Action<UnitHealth> Died;
 
         private void Awake()
@@ -92,6 +93,10 @@ namespace KingdomGuardian.Units
             if (!Mathf.Approximately(previous, currentHealth))
             {
                 HealthChanged?.Invoke(this, currentHealth, maxHealth);
+            }
+            if (currentHealth < previous)
+            {
+                Damaged?.Invoke();
             }
             if (previous > 0f && currentHealth <= 0f)
             {

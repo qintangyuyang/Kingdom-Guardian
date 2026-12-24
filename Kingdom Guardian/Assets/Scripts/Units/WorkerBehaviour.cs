@@ -11,6 +11,8 @@ namespace KingdomGuardian.Units
         [SerializeField, Min(0.1f)] private float gatherDuration = 3f;
         [SerializeField, Min(1)] private int carryCapacity = 10;
         [SerializeField, Min(0f)] private float castleIdleDuration = 1f;
+        [SerializeField, Min(0.1f), Tooltip("挖矿时希望与金矿中心保持的距离，大矿会就近选择可站的位置。")]
+        private float miningDistance = 0.72f;
 
         private const float RetryDelay = 1f;
         private const float DeliveryRadius = 0.5f;
@@ -28,6 +30,12 @@ namespace KingdomGuardian.Units
 
         public override bool TryHandleTap(in WorldTap tap)
         {
+            // 点中资源旁的其他友军时交给选择逻辑，保留本趟采集和下趟指令。
+            if (tap.NearestUnit != null && tap.NearestUnit != Actor && tap.NearestUnit.Faction == UnitFaction.Player)
+            {
+                return false;
+            }
+
             var resource = tap.NearestResource;
             if (resource == null || !resource.IsAvailable || Array.IndexOf(Priority, resource.Type) < 0)
             {
@@ -123,8 +131,9 @@ namespace KingdomGuardian.Units
         {
             var center = (Vector2)target.transform.position;
             var range = target.InteractionDistance;
-            var inRange = Vector2.Distance(Actor.Movement.Position, center) <= range;
-            if (!inRange && !Actor.Movement.MoveIntoRange(center, range, range + 0.05f))
+            var desired = target.Type == ResourceType.Gold ? Mathf.Min(miningDistance, range) : range;
+            var inRange = Vector2.Distance(Actor.Movement.Position, center) <= desired;
+            if (!inRange && !Actor.Movement.MoveIntoRange(center, desired, range + 0.05f))
             {
                 return false;
             }

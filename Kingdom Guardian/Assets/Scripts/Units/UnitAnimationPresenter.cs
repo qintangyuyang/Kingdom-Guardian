@@ -12,11 +12,16 @@ namespace KingdomGuardian.Units
     public sealed class UnitAnimationPresenter : MonoBehaviour
     {
         [SerializeField] private Animator animator;
+        [SerializeField, Min(0.01f), Tooltip("受击时每次变淡及中间恢复的时长，单位为秒。")]
+        private float hitFlashInterval = 0.06f;
+        [SerializeField, Range(0f, 1f)] private float hitFlashOpacity = 0.3f;
 
         private UnitActor _actor;
         private string _currentStateName;
         private SpriteRenderer _spriteRenderer;
         private int _appliedFacingSign;
+        private float _hitFlashStart = -1f;
+        private Color _colorBeforeHit;
 
         public string CurrentStateName => _currentStateName;
 
@@ -51,7 +56,48 @@ namespace KingdomGuardian.Units
         public void SetVisible(bool visible)
         {
             EnsureVisualReferences();
+            if (!visible) EndHitFlash();
             if (_spriteRenderer != null) _spriteRenderer.enabled = visible;
+        }
+
+        public void PlayHitFlash()
+        {
+            if (!isActiveAndEnabled || !_actor.IsAlive || _actor.IsSpawning ||
+                _spriteRenderer == null || !_spriteRenderer.enabled) return;
+
+            // 连续命中只重置计时，避免把半透明的颜色当作原色。
+            if (_hitFlashStart < 0f) _colorBeforeHit = _spriteRenderer.color;
+            _hitFlashStart = Time.time;
+            UpdateHitFlash();
+        }
+
+        private void UpdateHitFlash()
+        {
+            var elapsed = Time.time - _hitFlashStart;
+            if (elapsed >= 3f * hitFlashInterval)
+            {
+                EndHitFlash();
+                return;
+            }
+
+            var color = _colorBeforeHit;
+            if (elapsed < hitFlashInterval || elapsed >= 2f * hitFlashInterval)
+            {
+                color.a *= hitFlashOpacity;
+            }
+            _spriteRenderer.color = color;
+        }
+
+        private void EndHitFlash()
+        {
+            if (_hitFlashStart < 0f) return;
+            if (_spriteRenderer != null) _spriteRenderer.color = _colorBeforeHit;
+            _hitFlashStart = -1f;
+        }
+
+        private void OnDisable()
+        {
+            EndHitFlash();
         }
 
         private void Play(string stateName, bool restart = false, float speed = 1f)
@@ -79,6 +125,7 @@ namespace KingdomGuardian.Units
                 return;
             }
 
+            if (_hitFlashStart >= 0f) UpdateHitFlash();
             ApplyFacing(_actor.Movement.FacingDirectionX);
         }
 

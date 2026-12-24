@@ -18,6 +18,8 @@ namespace KingdomGuardian.Control
         [SerializeField] private UnitSelection selection;
         [SerializeField] private PlayerInputReader inputReader;
         [SerializeField, Min(0.05f)] private float pickRadius = 0.35f;
+        [SerializeField, Min(0f), Tooltip("树木碰撞框外允许点击的额外距离。")]
+        private float treePickPadding = 0.15f;
 
         private readonly List<UnitActor> _unitsInRange = new List<UnitActor>(8);
 
@@ -114,6 +116,12 @@ namespace KingdomGuardian.Control
                 var resource = hit.GetComponentInParent<ResourceNode>();
                 if (resource != null && resource.IsAvailable)
                 {
+                    if (resource.Type == ResourceType.Wood &&
+                        (hit.ClosestPoint(worldPoint) - worldPoint).sqrMagnitude > treePickPadding * treePickPadding)
+                    {
+                        continue;
+                    }
+
                     var resourceDistance = ((Vector2)resource.transform.position - worldPoint).sqrMagnitude;
                     if (resourceDistance < nearestResourceDistance)
                     {
@@ -124,12 +132,13 @@ namespace KingdomGuardian.Control
             }
 
             // 士兵的碰撞体在脚下，点击上半身时也可选中或下达攻击指令。
-            if (nearestUnit == null && clickedCastle == null && nearestResource == null)
+            if (clickedCastle == null && (nearestUnit == null || selection.Current?.Behaviour is WorkerBehaviour))
             {
                 var bodyHits = Physics2D.OverlapCircleAll(worldPoint + Vector2.down * 0.3f, pickRadius);
                 foreach (var hit in bodyHits)
                 {
-                    if (!hit.TryGetComponent<UnitActor>(out var unit) || !unit.IsAlive || unit.IsSpawning) continue;
+                    if (!hit.TryGetComponent<UnitActor>(out var unit) || !unit.IsAlive || unit.IsSpawning ||
+                        _unitsInRange.Contains(unit)) continue;
                     var distance = ((Vector2)unit.transform.position - worldPoint).sqrMagnitude;
                     if (distance > pickRadius * pickRadius) continue;
                     _unitsInRange.Add(unit);

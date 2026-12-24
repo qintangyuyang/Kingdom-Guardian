@@ -262,6 +262,7 @@ MonoBehaviour:
   arriveDistance: 0.05
   maxGoalSnapDistance: 1.5
   maxStartSnapDistance: 0.5
+  sceneryClearance: 0.65
 --- !u!114 &7275633878412346020
 MonoBehaviour:
   m_ObjectHideFlags: 0

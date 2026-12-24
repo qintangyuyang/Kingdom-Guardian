@@ -34,6 +34,7 @@ namespace KingdomGuardian.Navigation
         private readonly int _minCellY;
         private readonly bool[] _rawBlocked;
         private readonly int[] _integral;
+        private readonly List<Bounds> _scenery = new List<Bounds>();
         private readonly Dictionary<AgentFootprint, AgentSpace> _spaces = new Dictionary<AgentFootprint, AgentSpace>();
         private readonly List<int> _heapNodes = new List<int>();
         private readonly List<int> _heapF = new List<int>();
@@ -283,6 +284,11 @@ namespace KingdomGuardian.Navigation
                 }
 
                 var bounds = collider.bounds;
+                // 装饰石按静态方形障碍记录。采集点保留原来的脚部判定，以免挡住交互站位。
+                if (attachedBody == null && collider is BoxCollider2D && collider.GetComponentInParent<ResourceNode>() == null)
+                {
+                    _scenery.Add(bounds);
+                }
                 var minIx = Mathf.CeilToInt(bounds.min.x / SampleSize - 0.5f);
                 var maxIx = Mathf.FloorToInt(bounds.max.x / SampleSize - 0.5f);
                 var minIy = Mathf.CeilToInt(bounds.min.y / SampleSize - 0.5f);
@@ -448,6 +454,11 @@ namespace KingdomGuardian.Navigation
                 }
             }
 
+            if (footprint.SceneryClearance > 0f)
+            {
+                passableCount -= BlockScenery(passable, footprint.SceneryClearance);
+            }
+
             var component = new int[total];
             var sizes = new List<int>();
             var queue = new int[passableCount];
@@ -483,6 +494,30 @@ namespace KingdomGuardian.Navigation
                 ComponentSizes = sizes,
                 PassableCount = passableCount,
             };
+        }
+
+        // 以单位根节点为中心预留身体和工具的空间。只在建立该单位的通行网格时计算一次。
+        private int BlockScenery(bool[] passable, float clearance)
+        {
+            var blocked = 0;
+            foreach (var bounds in _scenery)
+            {
+                var x0 = Mathf.Max(0, Mathf.FloorToInt((bounds.min.x - clearance - MinWorldX) / SampleSize));
+                var x1 = Mathf.Min(_width, Mathf.CeilToInt((bounds.max.x + clearance - MinWorldX) / SampleSize));
+                var y0 = Mathf.Max(0, Mathf.FloorToInt((bounds.min.y - clearance - MinWorldY) / SampleSize));
+                var y1 = Mathf.Min(_height, Mathf.CeilToInt((bounds.max.y + clearance - MinWorldY) / SampleSize));
+                for (var y = y0; y < y1; y++)
+                {
+                    for (var x = x0; x < x1; x++)
+                    {
+                        var index = y * _width + x;
+                        if (!passable[index]) continue;
+                        passable[index] = false;
+                        blocked++;
+                    }
+                }
+            }
+            return blocked;
         }
 
         private static void Visit(int[] component, bool[] passable, int[] queue, ref int tail, int index, int id)
@@ -572,7 +607,7 @@ namespace KingdomGuardian.Navigation
                 raw.Add(node);
             }
             raw.Reverse();
-            var simplified = SimplifyPath(footprint, raw);
+            var simplified = SimplifyPath(footprint, raw, footprint.SceneryClearance > 0f ? space.Passable : null);
             for (var i = 0; i < simplified.Count; i++)
             {
                 waypoints.Add(IndexToWorld(simplified[i]));
@@ -730,7 +765,7 @@ namespace KingdomGuardian.Navigation
             return SampleToWorld(col, row);
         }
 
-        private List<int> SimplifyPath(AgentFootprint footprint, List<int> raw)
+        private List<int> SimplifyPath(AgentFootprint footprint, List<int> raw, bool[] clearanceGrid)
         {
             if (raw.Count <= 2)
             {
@@ -750,7 +785,7 @@ namespace KingdomGuardian.Navigation
                 for (var candidate = raw.Count - 1; candidate > anchor + 1; candidate--)
                 {
                     var to = IndexToWorld(raw[candidate]);
-                    if (!IsStraightLineClear(paddedFootprint, from, to))
+                    if (!IsStraightLineClear(paddedFootprint, from, to, clearanceGrid))
                     {
                         continue;
                     }
@@ -763,7 +798,7 @@ namespace KingdomGuardian.Navigation
             return simplified;
         }
 
-        private bool IsStraightLineClear(AgentFootprint footprint, Vector2 from, Vector2 to)
+        private bool IsStraightLineClear(AgentFootprint footprint, Vector2 from, Vector2 to, bool[] clearanceGrid)
         {
             var distance = Vector2.Distance(from, to);
             if (distance <= SampleSize)
@@ -774,6 +809,16 @@ namespace KingdomGuardian.Navigation
             for (var i = 1; i < steps; i++)
             {
                 var point = Vector2.LerpUnclamped(from, to, (float)i / steps);
+                // 拉直路线时也要检查同一张通行网格，避免抄近路切过石头。
+                if (clearanceGrid != null)
+                {
+                    var col = Mathf.FloorToInt((point.x - MinWorldX) / SampleSize);
+                    var row = Mathf.FloorToInt((point.y - MinWorldY) / SampleSize);
+                    if (!clearanceGrid[row * _width + col])
+                    {
+                        return false;
+                    }
+                }
                 if (!IsFootprintClear(footprint, point))
                 {
                     return false;

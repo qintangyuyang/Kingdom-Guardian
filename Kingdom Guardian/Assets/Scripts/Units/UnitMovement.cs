@@ -11,7 +11,7 @@ namespace KingdomGuardian.Units
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Rigidbody2D))]
-public sealed class UnitMovement : MonoBehaviour
+    public sealed class UnitMovement : MonoBehaviour
     {
         private const float IntermediateWaypointTolerance = 0.01f;
 
@@ -19,6 +19,8 @@ public sealed class UnitMovement : MonoBehaviour
         [SerializeField, Min(0.001f)] private float arriveDistance = 0.05f;
         [SerializeField, Min(0.05f)] private float maxGoalSnapDistance = NavigationMap.DefaultGoalSnapDistance;
         [SerializeField, Min(0.05f)] private float maxStartSnapDistance = NavigationMap.DefaultStartSnapDistance;
+        [SerializeField, Min(0f), Tooltip("单位中心与装饰石等静态障碍边缘的最小间距。0 表示只检查脚部。")]
+        private float sceneryClearance;
 
         private readonly List<Vector2> _waypoints = new List<Vector2>(64);
         private Rigidbody2D _body;
@@ -239,7 +241,7 @@ public sealed class UnitMovement : MonoBehaviour
                 }
                 return false;
             }
-            footprint = AgentFootprint.FromCollider(_footprintCollider, transform);
+            footprint = AgentFootprint.FromCollider(_footprintCollider, transform, sceneryClearance);
             return true;
         }
 

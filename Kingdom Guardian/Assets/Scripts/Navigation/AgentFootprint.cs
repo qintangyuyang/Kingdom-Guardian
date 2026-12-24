@@ -13,17 +13,19 @@ namespace KingdomGuardian.Navigation
         public float OffsetY { get; }
         public float Width { get; }
         public float Height { get; }
+        public float SceneryClearance { get; }
 
-        public AgentFootprint(float offsetX, float offsetY, float width, float height)
+        public AgentFootprint(float offsetX, float offsetY, float width, float height, float sceneryClearance = 0f)
         {
             OffsetX = offsetX;
             OffsetY = offsetY;
             Width = Mathf.Max(0.01f, width);
             Height = Mathf.Max(0.01f, height);
+            SceneryClearance = Mathf.Max(0f, sceneryClearance);
         }
 
         /// <summary>根据单位根节点上的矩形碰撞体生成寻路所需的占位范围。</summary>
-        public static AgentFootprint FromCollider(BoxCollider2D collider, Transform owner)
+        public static AgentFootprint FromCollider(BoxCollider2D collider, Transform owner, float sceneryClearance = 0f)
         {
             if (collider == null || owner == null)
             {
@@ -37,7 +39,8 @@ namespace KingdomGuardian.Navigation
                 collider.offset.x * scaleX,
                 collider.offset.y * scaleY,
                 collider.size.x * scaleX,
-                collider.size.y * scaleY);
+                collider.size.y * scaleY,
+                sceneryClearance);
         }
 
         public bool Equals(AgentFootprint other)
@@ -45,7 +48,8 @@ namespace KingdomGuardian.Navigation
             return OffsetX.Equals(other.OffsetX)
                 && OffsetY.Equals(other.OffsetY)
                 && Width.Equals(other.Width)
-                && Height.Equals(other.Height);
+                && Height.Equals(other.Height)
+                && SceneryClearance.Equals(other.SceneryClearance);
         }
 
         public override bool Equals(object obj)
@@ -61,6 +65,7 @@ namespace KingdomGuardian.Navigation
                 hash = (hash * 397) ^ OffsetY.GetHashCode();
                 hash = (hash * 397) ^ Width.GetHashCode();
                 hash = (hash * 397) ^ Height.GetHashCode();
+                hash = (hash * 397) ^ SceneryClearance.GetHashCode();
                 return hash;
             }
         }

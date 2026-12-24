@@ -62,6 +62,18 @@ namespace KingdomGuardian.Resources
 
         public AgentFootprint Footprint => new AgentFootprint(0f, 0f, navigationFootprintSize, navigationFootprintSize);
 
+        private System.Random RandomSource
+        {
+            get
+            {
+                if (_random == null)
+                {
+                    InitializeRandom();
+                }
+                return _random;
+            }
+        }
+
         private void Awake()
         {
             EnsureReferences();
@@ -148,7 +160,7 @@ namespace KingdomGuardian.Resources
                 }
                 else
                 {
-                    next = _random.Next(2) == 0 ? SheepState.Idle : SheepState.Graze;
+                    next = RandomSource.Next(2) == 0 ? SheepState.Idle : SheepState.Graze;
                 }
             }
             EnterState(next);
@@ -158,12 +170,12 @@ namespace KingdomGuardian.Resources
         {
             if (!previous.HasValue)
             {
-                return (SheepState)_random.Next(3);
+                return (SheepState)RandomSource.Next(3);
             }
 
             // 从另外两种状态中等概率选一个，因此同一动画不会连续重复。
             var previousIndex = (int)previous.Value;
-            var pick = _random.Next(2);
+            var pick = RandomSource.Next(2);
             if (pick >= previousIndex)
             {
                 pick++;
@@ -212,7 +224,7 @@ namespace KingdomGuardian.Resources
             var current = (Vector2)transform.position;
             for (var attempt = 0; attempt < 16; attempt++)
             {
-                var direction = (float)(_random.NextDouble() * Math.PI * 2.0);
+                var direction = (float)(RandomSource.NextDouble() * Math.PI * 2.0);
                 var distance = RandomRange(minMoveDistance, maxMoveDistance);
                 var requested = current + new Vector2(Mathf.Cos((float)direction), Mathf.Sin((float)direction)) * distance;
                 if (requested.x < roamArea.xMin || requested.x > roamArea.xMax
@@ -318,7 +330,7 @@ namespace KingdomGuardian.Resources
             {
                 return minimum;
             }
-            return minimum + (float)_random.NextDouble() * (maximum - minimum);
+            return minimum + (float)RandomSource.NextDouble() * (maximum - minimum);
         }
 
         private void OnValidate()

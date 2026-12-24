@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using KingdomGuardian.Buildings;
 using KingdomGuardian.Resources;
 using KingdomGuardian.Units;
 using UnityEngine;
@@ -81,6 +82,7 @@ namespace KingdomGuardian.Control
             var nearestUnitDistance = float.PositiveInfinity;
             ResourceNode nearestResource = null;
             var nearestResourceDistance = float.PositiveInfinity;
+            MainCastle clickedCastle = null;
 
             var hits = Physics2D.OverlapCircleAll(worldPoint, pickRadius);
             for (var i = 0; i < hits.Length; i++)
@@ -89,6 +91,12 @@ namespace KingdomGuardian.Control
                 if (hit == null)
                 {
                     continue;
+                }
+
+                var castle = hit.GetComponentInParent<MainCastle>();
+                if (castle != null && castle.isActiveAndEnabled)
+                {
+                    clickedCastle = castle;
                 }
 
                 var unit = hit.GetComponentInParent<UnitActor>();
@@ -113,6 +121,13 @@ namespace KingdomGuardian.Control
                         nearestResource = resource;
                     }
                 }
+            }
+
+            if (clickedCastle != null)
+            {
+                selection.Clear();
+                clickedCastle.NotifyClicked();
+                return;
             }
 
             var selected = selection.Current;

@@ -305,6 +305,13 @@ namespace KingdomGuardian.UI
 
         private string FormatTarget(UnitActor unit)
         {
+            if (unit.Behaviour is CombatUnitBehaviour combat)
+            {
+                if (combat.State == UnitState.ReturningToGuard) return "目标：警戒位置";
+                var enemy = combat.AttackTarget;
+                if (enemy != null && enemy.IsAlive) return $"目标：敌方{GetUnitDisplayName(enemy.Type)}";
+            }
+
             if (unit.Behaviour is WorkerBehaviour worker)
             {
                 if (worker.State == UnitState.ReturningToCastle)
@@ -345,6 +352,12 @@ namespace KingdomGuardian.UI
                     return "状态：待机";
                 case UnitState.Moving:
                     return "状态：移动中";
+                case UnitState.Pursuing:
+                    return "状态：追击中";
+                case UnitState.Attacking:
+                    return "状态：攻击中";
+                case UnitState.ReturningToGuard:
+                    return "状态：返回警戒位置";
                 case UnitState.ApproachingHealTarget:
                     return "状态：接近伤员";
                 case UnitState.Healing:
@@ -449,13 +462,13 @@ namespace KingdomGuardian.UI
                 case UnitType.Pawn:
                     return "工兵：开局自动采金。点击金矿、树木或羊可改派，资源送回主堡后入库。";
                 case UnitType.Archer:
-                    return "弓箭手：点击地面可以移动。";
+                    return "弓箭手：点击敌兵射击，空闲时自动警戒。";
                 case UnitType.Monk:
                     return "治疗：点击受伤友军后会自动接近并持续恢复生命。";
                 case UnitType.Warrior:
-                    return "战士：点击地面可以移动。";
+                    return "战士：点击敌兵近身斩击，空闲时自动警戒。";
                 case UnitType.Lancer:
-                    return "枪兵：点击地面可以移动。";
+                    return "枪兵：点击敌兵突刺，空闲时自动警戒。";
                 default:
                     return string.Empty;
             }

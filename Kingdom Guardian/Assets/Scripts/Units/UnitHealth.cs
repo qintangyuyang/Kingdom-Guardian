@@ -1,4 +1,5 @@
 using System;
+using KingdomGuardian.Buildings;
 using UnityEngine;
 
 namespace KingdomGuardian.Units
@@ -48,6 +49,12 @@ namespace KingdomGuardian.Units
             if (amount <= 0f || !IsAlive)
             {
                 return 0f;
+            }
+
+            var castle = CastleProgression.Instance;
+            if (castle != null && TryGetComponent<UnitActor>(out var unit) && unit.Faction == UnitFaction.Player)
+            {
+                amount *= 1f - castle.DefenseBonusPercent / 100f;
             }
 
             var previous = currentHealth;

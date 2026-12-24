@@ -27,5 +27,8 @@ namespace KingdomGuardian.Units
         MovingToResource,
         Gathering,
         ReturningToCastle,
+        Pursuing,
+        Attacking,
+        ReturningToGuard,
     }
 }

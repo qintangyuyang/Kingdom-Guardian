@@ -322,6 +322,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 402c56e889bcaf741bdcee1260a4abc0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  guardRadius: 5
+  attackRange: 4
+  attackDamage: 10
+  attackInterval: 1
+  arrowSprite: {fileID: 21300000, guid: f81ce29ac8a93b04f82a6151b3e8dfac, type: 3}
+  arrowSpeed: 10
 --- !u!1 &9161582757562554191
 GameObject:
   m_ObjectHideFlags: 0

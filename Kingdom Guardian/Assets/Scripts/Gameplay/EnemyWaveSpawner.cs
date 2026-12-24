@@ -11,6 +11,7 @@ namespace KingdomGuardian.Gameplay
     public sealed class EnemyWaveSpawner : MonoBehaviour, IWaveSpawner
     {
         [SerializeField] private Tilemap spawnArea;
+        [SerializeField] private Transform enemyParent;
         [SerializeField, Tooltip("每个元素生成一名敌兵，可重复指定同一预制体。")]
         private UnitActor[] waveUnits;
 
@@ -67,7 +68,7 @@ namespace KingdomGuardian.Gameplay
 
                 var position = spawnArea.GetCellCenterWorld(available[index]);
                 available.RemoveAt(index);
-                Instantiate(prefab, position, Quaternion.identity, transform);
+                Instantiate(prefab, position, Quaternion.identity, enemyParent);
             }
         }
 

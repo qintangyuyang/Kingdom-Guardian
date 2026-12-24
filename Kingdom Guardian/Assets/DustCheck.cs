@@ -156,8 +156,10 @@ public sealed class DustCheck : MonoBehaviour
         Time.timeScale=1;
         Require(director.Phase==WavePhase.Combat&&Enemies().Length==1,"wave 1 count "+Enemies().Length);
         var one=Enemies().Single();
+        var parent=GameObject.Find("EnemyParent").transform;
+        Require(one.transform.parent==parent,"wave 1 parent");
         CheckActive(one,false);
-        var firstPos=one.transform.position;
+        var firstPos=Fx(one).transform.position;
         Require(one.IsSpawning&&one.Type==UnitType.Warrior&&area.HasTile(area.WorldToCell(firstPos)),"wave 1 placement "+firstPos);
         start=Time.time;
         while(one.IsSpawning&&Time.time-start<1.5f)
@@ -168,6 +170,15 @@ public sealed class DustCheck : MonoBehaviour
         CheckActive(one,true);
         Require(Time.time-start>.5f,"short spawn");
         Info("Wave 1 spawn after preparation PASS "+firstPos+" smoke "+(Time.time-start)+"s");
+        // 恢复物理后的前几帧最容易发生从原点插值到出生位置的闪跳。
+        var visual=Visible(one).transform;
+        var until=Time.time+0.15f;
+        do
+        {
+            Require(Vector3.Distance(visual.position,firstPos)<0.001f,"spawn drift "+visual.position+" vs "+firstPos);
+            yield return null;
+        }while(Time.time<until);
+        Require(one.GetComponent<Rigidbody2D>().interpolation==RigidbodyInterpolation2D.Interpolate,"movement interpolation");
         Time.timeScale=10;
         while(director.CurrentWave==1&&Time.realtimeSinceStartup<timeout)yield return null;
         Require(director.Phase==WavePhase.Preparation&&director.CurrentWave==2&&Enemies().Single()==one,"keep previous");
@@ -192,6 +203,7 @@ public sealed class DustCheck : MonoBehaviour
         spawner.SpawnWave(3);
         spawner.SpawnWave(4);
         var group=Enemies();
+        Require(group.All(u=>u.transform.parent==parent),"reinforcement parent");
         Require(group.Length==7&&group.Select(u=>area.WorldToCell(u.transform.position)).Distinct().Count()==7,"simultaneous locations count "+group.Length);
         foreach(var u in group)if(u!=one)CheckActive(u,false);
         yield return new WaitForSeconds(.9f);

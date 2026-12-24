@@ -100,7 +100,7 @@ namespace KingdomGuardian.Control
                 }
 
                 var unit = hit.GetComponentInParent<UnitActor>();
-                if (unit != null && unit.IsAlive && !_unitsInRange.Contains(unit))
+                if (unit != null && unit.IsAlive && !unit.IsSpawning && !_unitsInRange.Contains(unit))
                 {
                     _unitsInRange.Add(unit);
                     var unitDistance = ((Vector2)unit.transform.position - worldPoint).sqrMagnitude;
@@ -119,6 +119,24 @@ namespace KingdomGuardian.Control
                     {
                         nearestResourceDistance = resourceDistance;
                         nearestResource = resource;
+                    }
+                }
+            }
+
+            // 士兵的碰撞体在脚下，点击上半身时也可选中或下达攻击指令。
+            if (nearestUnit == null && clickedCastle == null && nearestResource == null)
+            {
+                var bodyHits = Physics2D.OverlapCircleAll(worldPoint + Vector2.down * 0.3f, pickRadius);
+                foreach (var hit in bodyHits)
+                {
+                    if (!hit.TryGetComponent<UnitActor>(out var unit) || !unit.IsAlive || unit.IsSpawning) continue;
+                    var distance = ((Vector2)unit.transform.position - worldPoint).sqrMagnitude;
+                    if (distance > pickRadius * pickRadius) continue;
+                    _unitsInRange.Add(unit);
+                    if (distance < nearestUnitDistance)
+                    {
+                        nearestUnitDistance = distance;
+                        nearestUnit = unit;
                     }
                 }
             }

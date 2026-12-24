@@ -382,6 +382,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 402c56e889bcaf741bdcee1260a4abc0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  guardRadius: 5
+  attackRange: 0.8
+  attackDamage: 15
+  attackInterval: 1
 --- !u!1001 &4045682070872898756
 PrefabInstance:
   m_ObjectHideFlags: 0

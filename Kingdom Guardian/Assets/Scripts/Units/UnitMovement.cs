@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using KingdomGuardian.Navigation;
 using UnityEngine;
@@ -51,6 +52,24 @@ namespace KingdomGuardian.Units
             _body.interpolation = RigidbodyInterpolation2D.Interpolate;
             _body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
             Destination = _body.position;
+        }
+
+        /// <summary>在烟雾所在的世界坐标恢复物理，避免从预制体原点插值到出生格。</summary>
+        public void ResumeAtSpawnPoint()
+        {
+            _body.interpolation = RigidbodyInterpolation2D.None;
+            _body.position = transform.position;
+            _body.simulated = true;
+            StartCoroutine(RestoreInterpolation());
+        }
+
+        private IEnumerator RestoreInterpolation()
+        {
+            // 等前后两个物理采样点都更新到出生格，再恢复平滑移动。
+            var step = new WaitForFixedUpdate();
+            yield return step;
+            yield return step;
+            _body.interpolation = RigidbodyInterpolation2D.Interpolate;
         }
 
         /// <summary>
@@ -211,6 +230,11 @@ namespace KingdomGuardian.Units
                 }
                 _waypointIndex++;
             }
+        }
+
+        public void FaceTowards(Vector2 worldPoint)
+        {
+            ApplyFacing(worldPoint.x - Position.x);
         }
 
         private void ApplyFacing(float deltaX)

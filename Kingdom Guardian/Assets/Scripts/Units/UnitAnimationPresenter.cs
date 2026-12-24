@@ -54,9 +54,9 @@ namespace KingdomGuardian.Units
             if (_spriteRenderer != null) _spriteRenderer.enabled = visible;
         }
 
-        private void Play(string stateName)
+        private void Play(string stateName, bool restart = false, float speed = 1f)
         {
-            if (string.IsNullOrEmpty(stateName) || _currentStateName == stateName)
+            if (string.IsNullOrEmpty(stateName) || (!restart && _currentStateName == stateName))
             {
                 return;
             }
@@ -67,6 +67,7 @@ namespace KingdomGuardian.Units
                 return;
             }
 
+            animator.speed = speed;
             animator.Play(Animator.StringToHash(stateName), 0, 0f);
             _currentStateName = stateName;
         }
@@ -151,6 +152,34 @@ namespace KingdomGuardian.Units
             }
 
             Play("Run");
+        }
+
+        /// <summary>每次出手从第一帧播放。枪兵朝左时通过翻转复用右侧三个方向。</summary>
+        public void ShowAttack(Vector2 direction, bool secondSwing, float interval)
+        {
+            switch (_actor.Type)
+            {
+                case UnitType.Archer:
+                    Play("Archer_Shoot", true, 1f / interval);
+                    break;
+                case UnitType.Lancer:
+                    Play(LancerAttack(direction), true, 1f / interval);
+                    break;
+                case UnitType.Warrior:
+                    // 战士的原始挥砍动画在第 40 帧回到起始姿势。
+                    Play(secondSwing ? "Warrior_Attack2" : "Warrior_Attack1", true, (40f / 60f) / interval);
+                    break;
+            }
+        }
+
+        private static string LancerAttack(Vector2 direction)
+        {
+            var angle = Mathf.Atan2(direction.y, Mathf.Abs(direction.x)) * Mathf.Rad2Deg;
+            if (angle > 67.5f) return "Lancer_Up_Attack";
+            if (angle > 22.5f) return "Lancer_UpRight_Attack";
+            if (angle < -67.5f) return "Lancer_Down_Attack";
+            if (angle < -22.5f) return "Lancer_DownRight_Attack";
+            return "Lancer_Right_Attack";
         }
 
         public void ShowHeal()

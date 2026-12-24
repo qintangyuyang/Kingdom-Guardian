@@ -130,7 +130,14 @@ namespace KingdomGuardian.Units
             _presenter.SetVisible(active);
             if (Behaviour != null) Behaviour.enabled = active;
             _movement.enabled = active;
-            GetComponent<Rigidbody2D>().simulated = active;
+            if (active)
+            {
+                _movement.ResumeAtSpawnPoint();
+            }
+            else
+            {
+                GetComponent<Rigidbody2D>().simulated = false;
+            }
         }
 
         /// <summary>供编辑器 Prefab 配置和后续生成单位的代码调用。</summary>

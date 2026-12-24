@@ -8,10 +8,10 @@ namespace KingdomGuardian.Units
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(UnitHealth), typeof(UnitMovement), typeof(UnitAnimationPresenter))]
-    [RequireComponent(typeof(UnitSelectionHighlight))]
     public sealed class UnitActor : MonoBehaviour
     {
         [SerializeField] private UnitType unitType = UnitType.Warrior;
+        [SerializeField] private UnitFaction faction = UnitFaction.Player;
         [SerializeField, Tooltip("选中该单位时在主面板显示的头像。")] private Sprite portrait;
 
         private UnitHealth _health;
@@ -20,6 +20,7 @@ namespace KingdomGuardian.Units
         private UnitSelectionHighlight _selectionHighlight;
 
         public UnitType Type => unitType;
+        public UnitFaction Faction => faction;
         public Sprite Portrait => portrait;
         public UnitBehaviourBase Behaviour { get; private set; }
 

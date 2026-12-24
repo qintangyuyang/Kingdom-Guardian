@@ -1,5 +1,11 @@
 namespace KingdomGuardian.Units
 {
+    public enum UnitFaction
+    {
+        Player = 0,
+        Enemy = 1,
+    }
+
     public enum UnitType
     {
         Archer,

@@ -13,7 +13,7 @@ namespace KingdomGuardian.Control
 
         public void Select(UnitActor unit)
         {
-            if (unit != null && !unit.IsAlive)
+            if (unit != null && (!unit.IsAlive || unit.Faction != UnitFaction.Player))
             {
                 return;
             }

@@ -103,6 +103,7 @@ namespace KingdomGuardian.Units
         {
             return candidate != null
                 && candidate != Actor
+                && candidate.Faction == Actor.Faction
                 && candidate.IsAlive
                 && candidate.Health != null
                 && !candidate.Health.IsFull;

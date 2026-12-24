@@ -12,6 +12,16 @@ namespace KingdomGuardian.Buildings
     {
         public static MainCastle Instance { get; private set; }
 
+        // 在主堡正门外卸货，避免工兵待机时与主堡的点击区域重叠。
+        public Vector2 DeliveryPoint
+        {
+            get
+            {
+                var bounds = GetComponent<BoxCollider2D>().bounds;
+                return new Vector2(bounds.center.x, bounds.min.y - 0.5f);
+            }
+        }
+
         public event Action<MainCastle> Clicked;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

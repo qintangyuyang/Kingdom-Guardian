@@ -737,6 +737,10 @@ namespace KingdomGuardian.Navigation
                 return raw;
             }
 
+            // 合并路径点时保留与 BuildAgentSpace 一致的余量，避免直线路段擦过石头卡住刚体。
+            var padding = ClearanceSafetySamples * SampleSize * 2f;
+            var paddedFootprint = new AgentFootprint(footprint.OffsetX, footprint.OffsetY,
+                footprint.Width + padding, footprint.Height + padding);
             var simplified = new List<int> { raw[0] };
             var anchor = 0;
             while (anchor < raw.Count - 1)
@@ -746,7 +750,7 @@ namespace KingdomGuardian.Navigation
                 for (var candidate = raw.Count - 1; candidate > anchor + 1; candidate--)
                 {
                     var to = IndexToWorld(raw[candidate]);
-                    if (!IsStraightLineClear(footprint, from, to))
+                    if (!IsStraightLineClear(paddedFootprint, from, to))
                     {
                         continue;
                     }

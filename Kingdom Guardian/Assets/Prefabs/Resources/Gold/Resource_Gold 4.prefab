@@ -155,6 +155,7 @@ MonoBehaviour:
   resourceType: 0
   interactionDistance: 0.9
   available: 1
+  capacity: 500
 --- !u!61 &8427158371743130644
 BoxCollider2D:
   m_ObjectHideFlags: 0

@@ -165,6 +165,22 @@ namespace KingdomGuardian.Units
             Play(WorkerStateName(resourceType, false));
         }
 
+        public void ShowWorkerCarry(ResourceType resourceType)
+        {
+            switch (resourceType)
+            {
+                case ResourceType.Gold:
+                    Play("Pawn_Run_Gold");
+                    break;
+                case ResourceType.Wood:
+                    Play("Pawn_Run_Wood");
+                    break;
+                case ResourceType.Sheep:
+                    Play("Pawn_Run_Meat");
+                    break;
+            }
+        }
+
         private static string WorkerStateName(ResourceType resourceType, bool travelling)
         {
             string tool;

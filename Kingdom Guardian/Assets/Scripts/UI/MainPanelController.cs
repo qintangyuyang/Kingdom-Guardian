@@ -299,6 +299,11 @@ namespace KingdomGuardian.UI
         {
             if (unit.Behaviour is WorkerBehaviour worker)
             {
+                if (worker.State == UnitState.ReturningToCastle)
+                {
+                    return "目标：主堡";
+                }
+
                 var target = worker.GatherTarget;
                 return target != null && target.IsAvailable
                     ? $"目标：{GetResourceDisplayName(target.Type)}"
@@ -340,6 +345,8 @@ namespace KingdomGuardian.UI
                     return "状态：前往资源";
                 case UnitState.Gathering:
                     return "状态：采集中";
+                case UnitState.ReturningToCastle:
+                    return "状态：返回主堡";
                 default:
                     return "状态：待机";
             }
@@ -347,9 +354,22 @@ namespace KingdomGuardian.UI
 
         private static string FormatTool(UnitActor unit)
         {
-            if (unit.Behaviour is WorkerBehaviour worker && worker.GatherTarget != null)
+            if (unit.Behaviour is WorkerBehaviour worker)
             {
-                switch (worker.GatherTarget.Type)
+                if (worker.CargoAmount > 0)
+                {
+                    switch (worker.CargoType)
+                    {
+                        case ResourceType.Gold:
+                            return "携带：黄金";
+                        case ResourceType.Wood:
+                            return "携带：木材";
+                        case ResourceType.Sheep:
+                            return "携带：羊肉";
+                    }
+                }
+
+                switch (worker.GatherTarget?.Type)
                 {
                     case ResourceType.Gold:
                         return "工具：镐";
@@ -419,7 +439,7 @@ namespace KingdomGuardian.UI
             switch (type)
             {
                 case UnitType.Pawn:
-                    return "工兵：点击金矿、树木或羊即可前往采集，不会执行普通移动。";
+                    return "工兵：开局自动采金。点击金矿、树木或羊可改派，资源送回主堡后入库。";
                 case UnitType.Archer:
                     return "弓箭手：点击地面可以移动。";
                 case UnitType.Monk:

@@ -20,5 +20,6 @@ namespace KingdomGuardian.Units
         Healing,
         MovingToResource,
         Gathering,
+        ReturningToCastle,
     }
 }

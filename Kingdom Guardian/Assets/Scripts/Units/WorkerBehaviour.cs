@@ -1,132 +1,299 @@
+using System;
+using KingdomGuardian.Buildings;
 using KingdomGuardian.Resources;
 using UnityEngine;
 
 namespace KingdomGuardian.Units
 {
-    /// <summary>工兵：忽略地面点击，只会移动到被点击的可用资源（金矿、树、羊）并采集。</summary>
+    /// <summary>工兵自动采集并送回主堡。玩家指定本趟的资源点，后续按同类就近采集。</summary>
     public sealed class WorkerBehaviour : UnitBehaviourBase
     {
-        private ResourceNode _gatherTarget;
+        [SerializeField, Min(0.1f)] private float gatherDuration = 3f;
+        [SerializeField, Min(1)] private int carryCapacity = 10;
+        [SerializeField, Min(0f)] private float castleIdleDuration = 1f;
 
-        public ResourceNode GatherTarget => _gatherTarget;
+        private const float RetryDelay = 1f;
+        private const float DeliveryRadius = 0.5f;
+        private static readonly ResourceType[] Priority = { ResourceType.Gold, ResourceType.Wood, ResourceType.Sheep };
 
-        public override void Initialize(UnitActor actor)
-        {
-            base.Initialize(actor);
-            Actor.Presenter.ShowIdle();
-        }
+        // 指令和货物分开保存，返程改派只影响下一趟。
+        private ResourceType _preferredType = ResourceType.Gold;
+        private ResourceNode _orderedTarget;
+        private SheepBehaviour _gatheringSheep;
+        private float _timeRemaining;
+
+        public ResourceNode GatherTarget { get; private set; }
+        public ResourceType CargoType { get; private set; }
+        public int CargoAmount { get; private set; }
 
         public override bool TryHandleTap(in WorldTap tap)
         {
             var resource = tap.NearestResource;
-            if (resource == null || !resource.IsAvailable || !IsGatherable(resource.Type))
+            if (resource == null || !resource.IsAvailable || Array.IndexOf(Priority, resource.Type) < 0)
             {
                 return false;
             }
 
-            _gatherTarget = resource;
-            if (Actor.Movement.IsMoving)
+            if (resource == GatherTarget)
             {
-                Actor.Movement.Stop();
+                return true;
             }
-            MoveToResource();
+
+            _preferredType = resource.Type;
+            _orderedTarget = resource;
+            if (CargoAmount == 0)
+            {
+                StartTrip();
+            }
             return true;
         }
 
         public override void HandleDefaultTap(in WorldTap tap)
         {
-            // 有意忽略：工兵永不接受普通的移动命令。
+            // 地面和装饰物不打断工兵的任务。
         }
 
         public override void Tick(float deltaTime)
         {
-            if (State == UnitState.MovingToResource)
+            switch (State)
             {
-                TickMovingToResource();
+                case UnitState.Idle:
+                    // 首帧计时为零，等场景中所有对象完成 Awake 后再寻路。
+                    _timeRemaining -= deltaTime;
+                    if (_timeRemaining <= 0f)
+                    {
+                        StartTrip();
+                    }
+                    break;
+                case UnitState.MovingToResource:
+                case UnitState.Gathering:
+                    TickResource(deltaTime);
+                    break;
+                case UnitState.ReturningToCastle:
+                    TickReturn(deltaTime);
+                    break;
             }
-            else if (State == UnitState.Gathering)
+        }
+
+        private void StartTrip()
+        {
+            ReleaseTarget();
+            Actor.Movement.Stop();
+
+            var ordered = _orderedTarget;
+            _orderedTarget = null;
+            if (ordered != null && ordered.IsAvailable && TryApproach(ordered))
             {
-                if (!IsTargetAvailable())
+                return;
+            }
+
+            // 只在选新目标时搜索。按直线距离尝试，寻路失败就跳过该资源点。
+            var origin = Actor.Movement.Position;
+            var nodes = FindObjectsByType<ResourceNode>(FindObjectsSortMode.None);
+            Array.Sort(nodes, (a, b) => ((Vector2)a.transform.position - origin).sqrMagnitude
+                .CompareTo(((Vector2)b.transform.position - origin).sqrMagnitude));
+
+            if (TryNearest(nodes, _preferredType, ordered))
+            {
+                return;
+            }
+            foreach (var type in Priority)
+            {
+                if (type != _preferredType && TryNearest(nodes, type, ordered))
                 {
-                    CancelGather();
+                    return;
                 }
             }
+            EnterIdle(RetryDelay);
         }
 
-        private void MoveToResource()
+        private bool TryNearest(ResourceNode[] nodes, ResourceType type, ResourceNode skip)
         {
-            if (!IsTargetAvailable())
+            foreach (var node in nodes)
             {
-                CancelGather();
-                return;
+                if (node != skip && node.Type == type && node.IsAvailable && TryApproach(node))
+                {
+                    return true;
+                }
             }
-
-            var center = (Vector2)_gatherTarget.transform.position;
-            var selfPosition = Actor.Movement.Position;
-            var awayFromResource = selfPosition - center;
-            var distance = awayFromResource.magnitude;
-            var desiredDistance = Mathf.Max(0.1f, _gatherTarget.InteractionDistance);
-            if (distance <= desiredDistance)
-            {
-                Actor.Movement.Stop();
-                SetState(UnitState.Gathering);
-                Actor.Presenter.ShowWorkerGather(_gatherTarget.Type);
-                return;
-            }
-
-            // 寻路会在资源周围的圆环里选可达站位，避免径向站位恰好落在红色阻挡或资源碰撞体里。
-            if (!Actor.Movement.MoveIntoRange(center, desiredDistance, desiredDistance + 0.05f))
-            {
-                CancelGather();
-                return;
-            }
-            SetState(UnitState.MovingToResource);
-            Actor.Presenter.ShowWorkerTravel(_gatherTarget.Type);
+            return false;
         }
 
-        private void TickMovingToResource()
+        private bool TryApproach(ResourceNode target)
         {
-            if (!IsTargetAvailable())
+            var center = (Vector2)target.transform.position;
+            var range = target.InteractionDistance;
+            var inRange = Vector2.Distance(Actor.Movement.Position, center) <= range;
+            if (!inRange && !Actor.Movement.MoveIntoRange(center, range, range + 0.05f))
             {
-                CancelGather();
+                return false;
+            }
+
+            _preferredType = target.Type;
+            GatherTarget = target;
+            if (inRange)
+            {
+                BeginGathering();
+            }
+            else
+            {
+                SetState(UnitState.MovingToResource);
+                Actor.Presenter.ShowWorkerTravel(target.Type);
+            }
+            return true;
+        }
+
+        private void BeginGathering()
+        {
+            Actor.Movement.Stop();
+            _gatheringSheep = GatherTarget.GetComponent<SheepBehaviour>();
+            if (_gatheringSheep != null)
+            {
+                _gatheringSheep.BeginGathering();
+            }
+            _timeRemaining = gatherDuration;
+            SetState(UnitState.Gathering);
+            Actor.Presenter.ShowWorkerGather(GatherTarget.Type);
+        }
+
+        private void TickResource(float deltaTime)
+        {
+            if (GatherTarget == null || !GatherTarget.IsAvailable)
+            {
+                StartTrip();
                 return;
             }
 
+            var distance = Vector2.Distance(Actor.Movement.Position, GatherTarget.transform.position);
+            var range = GatherTarget.InteractionDistance;
+            if (State == UnitState.MovingToResource && Actor.Movement.IsMoving)
+            {
+                // 途中羊可能迎面走来，进入采集范围就停下。
+                if (GatherTarget.Type == ResourceType.Sheep && distance <= range)
+                {
+                    BeginGathering();
+                }
+                return;
+            }
+
+            if (distance > range + 0.15f)
+            {
+                // 羊已离开原来的站位，或工兵被推离。追上目标后重新计时。
+                var target = GatherTarget;
+                ReleaseTarget();
+                if (!TryApproach(target))
+                {
+                    StartTrip();
+                }
+                return;
+            }
+            if (State == UnitState.MovingToResource)
+            {
+                BeginGathering();
+                return;
+            }
+
+            _timeRemaining -= deltaTime;
+            if (_timeRemaining > 0f)
+            {
+                return;
+            }
+
+            CargoType = GatherTarget.Type;
+            CargoAmount = GatherTarget.Harvest(carryCapacity);
+            ReleaseTarget();
+            if (CargoAmount == 0)
+            {
+                StartTrip();
+                return;
+            }
+
+            SetState(UnitState.ReturningToCastle);
+            _timeRemaining = 0f;
+            TickReturn(0f);
+        }
+
+        private void TickReturn(float deltaTime)
+        {
             if (Actor.Movement.IsMoving)
             {
                 return;
             }
-
-            var distance = Vector2.Distance(Actor.Movement.Position, _gatherTarget.transform.position);
-            if (distance <= _gatherTarget.InteractionDistance + 0.15f)
+            _timeRemaining -= deltaTime;
+            if (_timeRemaining > 0f)
             {
-                Actor.Movement.Stop();
-                SetState(UnitState.Gathering);
-                Actor.Presenter.ShowWorkerGather(_gatherTarget.Type);
+                return;
             }
-            else
+
+            var castle = MainCastle.Instance;
+            var inventory = PlayerResourceInventory.Instance;
+            if (castle != null && castle.isActiveAndEnabled)
             {
-                // 已停在交互距离之外（例如被碰撞体挡住了）。
-                CancelGather();
+                var door = castle.DeliveryPoint;
+                if (Vector2.Distance(Actor.Movement.Position, door) <= DeliveryRadius + Actor.Movement.ArriveDistance)
+                {
+                    if (inventory != null)
+                    {
+                        var amount = CargoAmount;
+                        CargoAmount = 0;
+                        EnterIdle(castleIdleDuration);
+                        inventory.Add(CargoType, amount);
+                        return;
+                    }
+                }
+                else if (Actor.Movement.MoveIntoRange(door, 0f, DeliveryRadius))
+                {
+                    Actor.Presenter.ShowWorkerCarry(CargoType);
+                    return;
+                }
             }
+
+            // 返程暂时无路或系统尚未就绪，保留货物，稍后重试。
+            _timeRemaining = RetryDelay;
+            Actor.Presenter.ShowIdle();
         }
 
-        private bool IsTargetAvailable()
+        private void ReleaseTarget()
         {
-            return _gatherTarget != null && _gatherTarget.IsAvailable && IsGatherable(_gatherTarget.Type);
+            if (_gatheringSheep != null)
+            {
+                _gatheringSheep.EndGathering();
+                _gatheringSheep = null;
+            }
+            GatherTarget = null;
         }
 
-        private static bool IsGatherable(ResourceType type)
+        private void EnterIdle(float duration)
         {
-            return type == ResourceType.Gold || type == ResourceType.Wood || type == ResourceType.Sheep;
-        }
-
-        private void CancelGather()
-        {
-            _gatherTarget = null;
-            Actor.Movement.Stop();
+            _timeRemaining = duration;
             SetState(UnitState.Idle);
             Actor.Presenter.ShowIdle();
+        }
+
+        private void OnEnable()
+        {
+            GetComponent<UnitHealth>().Died += OnDied;
+        }
+
+        private void OnCollisionEnter2D(Collision2D collision)
+        {
+            // 寻路不烘焙游荡的羊。仅让这对碰撞体互相通过，保留羊的点击和交互范围。
+            if (collision.collider.TryGetComponent<SheepBehaviour>(out _))
+            {
+                Physics2D.IgnoreCollision(collision.otherCollider, collision.collider);
+            }
+        }
+
+        private void OnDisable()
+        {
+            GetComponent<UnitHealth>().Died -= OnDied;
+            ReleaseTarget();
+        }
+
+        private void OnDied(UnitHealth health)
+        {
+            Actor.Movement.Stop();
+            ReleaseTarget();
         }
     }
 }

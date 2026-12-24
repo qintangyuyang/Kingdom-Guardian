@@ -51,6 +51,7 @@ namespace KingdomGuardian.Resources
         private float _stateTimeRemaining;
         private int _waypointIndex;
         private bool _initialized;
+        private int _gatherers;
 
         public SheepState CurrentState { get; private set; }
         public string CurrentAnimationName { get; private set; }
@@ -93,7 +94,7 @@ namespace KingdomGuardian.Resources
 
         private void Update()
         {
-            if (!_initialized)
+            if (!_initialized || _gatherers > 0)
             {
                 return;
             }
@@ -110,6 +111,23 @@ namespace KingdomGuardian.Resources
             {
                 ChooseNextState(CurrentState);
             }
+        }
+
+        // 工兵实际开始采集后才停下。最后一名工兵离开时恢复自由游荡。
+        public void BeginGathering()
+        {
+            _gatherers++;
+            if (_gatherers == 1 && CurrentState != SheepState.Idle)
+            {
+                _waypoints.Clear();
+                _waypointIndex = 0;
+                EnterState(SheepState.Idle);
+            }
+        }
+
+        public void EndGathering()
+        {
+            _gatherers = Mathf.Max(0, _gatherers - 1);
         }
 
         /// <summary>固定随机种子并重新开始随机状态序列，便于复现同一只羊的行为。</summary>

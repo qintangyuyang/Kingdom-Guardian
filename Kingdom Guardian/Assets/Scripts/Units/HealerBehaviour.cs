@@ -105,6 +105,7 @@ namespace KingdomGuardian.Units
                 && candidate != Actor
                 && candidate.Faction == Actor.Faction
                 && candidate.IsAlive
+                && !candidate.IsSpawning
                 && candidate.Health != null
                 && !candidate.Health.IsFull;
         }

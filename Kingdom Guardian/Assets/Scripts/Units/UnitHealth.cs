@@ -26,7 +26,22 @@ namespace KingdomGuardian.Units
         {
             maxHealth = Mathf.Max(1f, maxHealth);
             currentHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
+#if UNITY_EDITOR
+            _lastHealth = currentHealth;
+#endif
         }
+
+#if UNITY_EDITOR
+        // 在运行时通过 Inspector 调整血量也要触发相同的血量和死亡事件。
+        private float _lastHealth;
+
+        private void Update()
+        {
+            if (_lastHealth == currentHealth) return;
+            currentHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
+            NotifyIfChanged(_lastHealth);
+        }
+#endif
 
         public float TakeDamage(float amount)
         {
@@ -38,10 +53,6 @@ namespace KingdomGuardian.Units
             var previous = currentHealth;
             currentHealth = Mathf.Max(0f, currentHealth - amount);
             NotifyIfChanged(previous);
-            if (previous > 0f && currentHealth <= 0f)
-            {
-                Died?.Invoke(this);
-            }
             return previous - currentHealth;
         }
 
@@ -64,17 +75,20 @@ namespace KingdomGuardian.Units
             var previous = currentHealth;
             currentHealth = Mathf.Clamp(newCurrentHealth, 0f, maxHealth);
             NotifyIfChanged(previous);
-            if (previous > 0f && currentHealth <= 0f)
-            {
-                Died?.Invoke(this);
-            }
         }
 
         private void NotifyIfChanged(float previous)
         {
+#if UNITY_EDITOR
+            _lastHealth = currentHealth;
+#endif
             if (!Mathf.Approximately(previous, currentHealth))
             {
                 HealthChanged?.Invoke(this, currentHealth, maxHealth);
+            }
+            if (previous > 0f && currentHealth <= 0f)
+            {
+                Died?.Invoke(this);
             }
         }
     }

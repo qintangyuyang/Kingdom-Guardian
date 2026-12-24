@@ -13,11 +13,13 @@ namespace KingdomGuardian.Units
         [SerializeField] private UnitType unitType = UnitType.Warrior;
         [SerializeField] private UnitFaction faction = UnitFaction.Player;
         [SerializeField, Tooltip("选中该单位时在主面板显示的头像。")] private Sprite portrait;
+        [SerializeField] private DustEffect dustEffect;
 
         private UnitHealth _health;
         private UnitMovement _movement;
         private UnitAnimationPresenter _presenter;
         private UnitSelectionHighlight _selectionHighlight;
+        private bool _dying;
 
         public UnitType Type => unitType;
         public UnitFaction Faction => faction;
@@ -60,7 +62,8 @@ namespace KingdomGuardian.Units
             }
         }
 
-        public bool IsAlive => Health != null && Health.IsAlive;
+        public bool IsAlive => !_dying && Health != null && Health.IsAlive;
+        public bool IsSpawning { get; private set; }
 
         private void Awake()
         {
@@ -77,6 +80,57 @@ namespace KingdomGuardian.Units
             {
                 Behaviour.Initialize(this);
             }
+
+            _health.Died += OnDied;
+            if (!_health.IsAlive)
+            {
+                OnDied(_health);
+            }
+            else if (faction == UnitFaction.Enemy && dustEffect != null)
+            {
+                IsSpawning = true;
+                SetUnitActive(false);
+                dustEffect.Play(FinishSpawn);
+            }
+        }
+
+        private void FinishSpawn()
+        {
+            IsSpawning = false;
+            if (IsAlive)
+            {
+                SetUnitActive(true);
+            }
+        }
+
+        private void OnDied(UnitHealth health)
+        {
+            if (_dying) return;
+            _dying = true;
+            IsSpawning = false;
+            SetSelected(false);
+            SetUnitActive(false);
+            if (dustEffect != null && gameObject.activeInHierarchy)
+            {
+                dustEffect.Play(RemoveUnit);
+            }
+            else
+            {
+                RemoveUnit();
+            }
+        }
+
+        private void RemoveUnit()
+        {
+            Destroy(gameObject);
+        }
+
+        private void SetUnitActive(bool active)
+        {
+            _presenter.SetVisible(active);
+            if (Behaviour != null) Behaviour.enabled = active;
+            _movement.enabled = active;
+            GetComponent<Rigidbody2D>().simulated = active;
         }
 
         /// <summary>供编辑器 Prefab 配置和后续生成单位的代码调用。</summary>

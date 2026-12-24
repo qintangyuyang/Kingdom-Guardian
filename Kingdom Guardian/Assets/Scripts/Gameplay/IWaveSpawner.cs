@@ -1,7 +1,7 @@
 namespace KingdomGuardian.Gameplay
 {
     /// <summary>
-    /// 波次刷怪接口。当前版本不生成实际怪物，后续刷怪器实现此接口后可直接接入。
+    /// 战斗开始时生成本波敌兵，战斗计时结束时由刷怪器处理收尾。
     /// </summary>
     public interface IWaveSpawner
     {

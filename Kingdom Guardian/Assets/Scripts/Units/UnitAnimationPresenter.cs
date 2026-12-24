@@ -42,10 +42,16 @@ namespace KingdomGuardian.Units
                 animator = GetComponentInChildren<Animator>(true);
             }
 
-            if (_spriteRenderer == null)
+            if (_spriteRenderer == null && animator != null)
             {
-                _spriteRenderer = GetComponentInChildren<SpriteRenderer>(true);
+                _spriteRenderer = animator.GetComponent<SpriteRenderer>();
             }
+        }
+
+        public void SetVisible(bool visible)
+        {
+            EnsureVisualReferences();
+            if (_spriteRenderer != null) _spriteRenderer.enabled = visible;
         }
 
         private void Play(string stateName)

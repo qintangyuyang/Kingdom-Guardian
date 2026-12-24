@@ -11,7 +11,7 @@ namespace KingdomGuardian.Gameplay
 
     /// <summary>
     /// 单营地波次流程：发育倒计时 → 90 秒战斗窗口 → 下一轮发育倒计时。
-    /// 当前只维护计时与接口事件，不实际生成怪物。
+    /// 由场景中配置的刷怪器处理战斗阶段的增援。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class WaveDirector : MonoBehaviour
@@ -20,7 +20,7 @@ namespace KingdomGuardian.Gameplay
         [SerializeField, Min(0.1f)] private float preparationDuration = 45f;
         [SerializeField, Min(0.1f)] private float combatDuration = 90f;
 
-        [Header("刷怪接口（当前可留空）")]
+        [Header("波次刷怪器")]
         [SerializeField] private MonoBehaviour waveSpawnerBehaviour;
 
         private IWaveSpawner _waveSpawner;

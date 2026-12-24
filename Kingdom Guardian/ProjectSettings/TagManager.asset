@@ -68,3 +68,6 @@ TagManager:
   - name: DontMove
     uniqueID: 2883565023
     locked: 0
+  - name: EnemyBoth
+    uniqueID: 3884905449
+    locked: 0

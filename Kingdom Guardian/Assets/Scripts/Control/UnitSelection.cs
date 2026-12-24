@@ -25,12 +25,14 @@ namespace KingdomGuardian.Control
             var previous = Current;
             if (previous != null)
             {
+                previous.Health.Died -= OnSelectedUnitDied;
                 previous.SetSelected(false);
             }
 
             Current = unit;
             if (Current != null)
             {
+                Current.Health.Died += OnSelectedUnitDied;
                 Current.SetSelected(true);
             }
             SelectionChanged?.Invoke(previous, Current);
@@ -41,13 +43,14 @@ namespace KingdomGuardian.Control
             Select(null);
         }
 
+        private void OnSelectedUnitDied(UnitHealth health)
+        {
+            Clear();
+        }
+
         private void OnDisable()
         {
-            if (Current != null)
-            {
-                Current.SetSelected(false);
-            }
-            Current = null;
+            Clear();
         }
     }
 }

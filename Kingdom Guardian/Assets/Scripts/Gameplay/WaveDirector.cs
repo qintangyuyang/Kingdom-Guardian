@@ -7,10 +7,11 @@ namespace KingdomGuardian.Gameplay
     {
         Preparation = 0,
         Combat = 1,
+        Finished = 2,
     }
 
     /// <summary>
-    /// 单营地波次流程：发育倒计时 → 90 秒战斗窗口 → 下一轮发育倒计时。
+    /// 按配置交替进入准备期与战斗期，最后一波结束时停止计时，场上单位继续行动。
     /// 由场景中配置的刷怪器处理战斗阶段的增援。
     /// </summary>
     [DisallowMultipleComponent]
@@ -55,6 +56,11 @@ namespace KingdomGuardian.Gameplay
             Phase = WavePhase.Preparation;
             CurrentWave = 1;
             TimeRemaining = preparationDuration;
+            if (_waveSpawner != null && _waveSpawner.WaveCount == 0)
+            {
+                CurrentWave = 0;
+                FinishWaves();
+            }
         }
 
         private void OnDestroy()
@@ -67,6 +73,7 @@ namespace KingdomGuardian.Gameplay
 
         private void Update()
         {
+            if (Phase == WavePhase.Finished) return;
             TimeRemaining -= Time.deltaTime;
             if (TimeRemaining > 0f)
             {
@@ -79,12 +86,18 @@ namespace KingdomGuardian.Gameplay
             }
             else
             {
-                FinishCombatAndBeginNextPreparation();
+                FinishCombat();
             }
         }
 
         private void EnterCombat()
         {
+            if (_waveSpawner != null && CurrentWave > _waveSpawner.WaveCount)
+            {
+                FinishWaves();
+                return;
+            }
+
             Phase = WavePhase.Combat;
             TimeRemaining = combatDuration;
 
@@ -93,15 +106,28 @@ namespace KingdomGuardian.Gameplay
             PhaseChanged?.Invoke(Phase, CurrentWave);
         }
 
-        private void FinishCombatAndBeginNextPreparation()
+        private void FinishCombat()
         {
             var endedWave = CurrentWave;
             _waveSpawner?.ClearWave(endedWave);
             WaveEnded?.Invoke(endedWave);
 
+            if (_waveSpawner != null && endedWave >= _waveSpawner.WaveCount)
+            {
+                FinishWaves();
+                return;
+            }
+
             CurrentWave++;
             Phase = WavePhase.Preparation;
             TimeRemaining = preparationDuration;
+            PhaseChanged?.Invoke(Phase, CurrentWave);
+        }
+
+        private void FinishWaves()
+        {
+            Phase = WavePhase.Finished;
+            TimeRemaining = 0f;
             PhaseChanged?.Invoke(Phase, CurrentWave);
         }
 

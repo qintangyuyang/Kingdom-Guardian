@@ -45,6 +45,17 @@ namespace KingdomGuardian.Units
         }
 #endif
 
+        /// <summary>仅在生成新实例时设置满血和上限，低于预制体默认值也不触发受击。</summary>
+        internal void InitializeForSpawn(float health)
+        {
+            maxHealth = Mathf.Max(1f, health);
+            currentHealth = maxHealth;
+#if UNITY_EDITOR
+            _lastHealth = currentHealth;
+#endif
+            HealthChanged?.Invoke(this, currentHealth, maxHealth);
+        }
+
         public float TakeDamage(float amount)
         {
             if (amount <= 0f || !IsAlive)

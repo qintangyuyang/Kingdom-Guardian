@@ -168,7 +168,13 @@ namespace KingdomGuardian.UI
                 _lastWave = wave;
                 SetText(waveNumberText, wave.ToString("00"));
 
-                if (phase == WavePhase.Preparation)
+                if (phase == WavePhase.Finished)
+                {
+                    SetText(phaseTitleText, "波次结束");
+                    SetText(phaseDetailText, "没有后续波次");
+                    SetText(objectiveTitleText, "当前目标：守卫营地");
+                }
+                else if (phase == WavePhase.Preparation)
                 {
                     SetText(phaseTitleText, "准备守卫王国");
                     SetText(phaseDetailText, "下一波敌军即将到来");

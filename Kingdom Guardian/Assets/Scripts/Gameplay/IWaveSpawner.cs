@@ -5,6 +5,7 @@ namespace KingdomGuardian.Gameplay
     /// </summary>
     public interface IWaveSpawner
     {
+        int WaveCount { get; }
         void SpawnWave(int waveNumber);
         void ClearWave(int waveNumber);
     }

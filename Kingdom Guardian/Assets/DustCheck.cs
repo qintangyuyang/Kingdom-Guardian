@@ -79,6 +79,20 @@ public sealed class DustCheck : MonoBehaviour
         var director=WaveDirector.Instance;
         var area=GameObject.Find("Grid/EnemyBoth").GetComponent<Tilemap>();
         var spawner=director.GetComponent<EnemyWaveSpawner>();
+        // 仅在这次 Play Mode 检查中使用固定阵容，避免依赖策划调整后的波次数据。
+        var cfg=new SerializedObject(spawner);
+        var waves=cfg.FindProperty("waves");
+        waves.arraySize=4;
+        for(int i=0;i<waves.arraySize;i++)
+        {
+            var groups=waves.GetArrayElementAtIndex(i).FindPropertyRelative("groups");
+            groups.arraySize=1;
+            var entry=groups.GetArrayElementAtIndex(0);
+            entry.FindPropertyRelative("type").enumValueIndex=0;
+            entry.FindPropertyRelative("count").intValue=i<2?1:3;
+            entry.FindPropertyRelative("health").intValue=100;
+        }
+        cfg.ApplyModifiedPropertiesWithoutUndo();
         Require(director.CurrentWave==1&&director.Phase==WavePhase.Preparation&&Enemies().Length==0,"initial phase");
         var players=FindObjectsByType<UnitActor>(FindObjectsSortMode.None);
         Require(players.Length>0,"players");
@@ -201,11 +215,6 @@ public sealed class DustCheck : MonoBehaviour
         CheckActive(two,false);
         yield return new WaitForSeconds(1);
         Require(two==null&&one!=null,"enemy death");
-        var cfg=new SerializedObject(spawner);
-        var list=cfg.FindProperty("waveUnits");
-        list.arraySize=3;
-        for(int i=0;i<3;i++)list.GetArrayElementAtIndex(i).objectReferenceValue=prefab;
-        cfg.ApplyModifiedPropertiesWithoutUndo();
         spawner.SpawnWave(3);
         spawner.SpawnWave(4);
         var group=Enemies();

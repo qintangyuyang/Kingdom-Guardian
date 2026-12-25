@@ -145,3 +145,6 @@ crashlytics-build.properties
 
 # Machine-specific Codex and Unity MCP configuration
 /.codex/
+
+# Local design files
+/Design/

@@ -73,7 +73,7 @@ namespace KingdomGuardian.Gameplay
 
         private void Update()
         {
-            if (Phase == WavePhase.Finished) return;
+            if (Time.timeScale == 0f || Phase == WavePhase.Finished) return;
             TimeRemaining -= Time.deltaTime;
             if (TimeRemaining > 0f)
             {

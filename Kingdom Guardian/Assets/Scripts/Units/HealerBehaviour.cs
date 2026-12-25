@@ -1,3 +1,4 @@
+using KingdomGuardian.Gameplay;
 using UnityEngine;
 
 namespace KingdomGuardian.Units
@@ -16,7 +17,15 @@ namespace KingdomGuardian.Units
         public UnitActor HealTarget => _healTarget;
         public float HealRange => healRange;
         public float HealStopDistance => healStopDistance;
-        public float HealPerSecond => healPerSecond;
+        public float HealPerSecond
+        {
+            get
+            {
+                var technology = TechnologyProgression.Instance;
+                return Actor != null && Actor.Faction == UnitFaction.Player && technology != null
+                    ? healPerSecond + technology.HealBonus : healPerSecond;
+            }
+        }
 
         private void OnValidate()
         {
@@ -207,7 +216,7 @@ namespace KingdomGuardian.Units
                 return;
             }
 
-            _healTarget.Health.Heal(healPerSecond * deltaTime);
+            _healTarget.Health.Heal(HealPerSecond * deltaTime);
             if (_healTarget == null || !_healTarget.IsAlive || _healTarget.Health.IsFull)
             {
                 CancelHeal();

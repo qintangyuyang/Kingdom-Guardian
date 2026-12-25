@@ -1,5 +1,6 @@
 using System;
 using KingdomGuardian.Buildings;
+using KingdomGuardian.Gameplay;
 using KingdomGuardian.Resources;
 using UnityEngine;
 
@@ -209,7 +210,9 @@ namespace KingdomGuardian.Units
             }
 
             CargoType = GatherTarget.Type;
-            CargoAmount = GatherTarget.Harvest(carryCapacity);
+            var technology = TechnologyProgression.Instance;
+            var extra = Actor.Faction == UnitFaction.Player && technology != null ? technology.HarvestBonus : 0;
+            CargoAmount = GatherTarget.Harvest(carryCapacity + extra);
             ReleaseTarget();
             if (CargoAmount == 0)
             {

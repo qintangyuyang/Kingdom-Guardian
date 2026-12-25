@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using KingdomGuardian.Buildings;
+using KingdomGuardian.Gameplay;
 using KingdomGuardian.Resources;
 using UnityEngine;
 
@@ -309,14 +310,18 @@ namespace KingdomGuardian.Units
         private void Strike()
         {
             var castle = CastleProgression.Instance;
+            var archery = Actor.Faction == UnitFaction.Player && Actor.Type == UnitType.Archer
+                ? TechnologyProgression.Instance : null;
             var damage = attackDamage;
+            if (archery != null) damage += archery.ArrowBonus;
             if (Actor.Faction == UnitFaction.Player && castle != null)
             {
                 damage *= castle.AttackMultiplier;
             }
             if (Actor.Type == UnitType.Archer)
             {
-                ArrowProjectile.Launch(arrowSprite, transform.position, AttackTarget, damage, arrowSpeed);
+                ArrowProjectile.Launch(arrowSprite, transform.position, AttackTarget, damage, arrowSpeed,
+                    archery != null ? archery.SplashRadius : 0f, archery != null ? archery.SplashRatio : 0f);
             }
             else
             {

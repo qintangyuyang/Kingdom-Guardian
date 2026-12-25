@@ -31,7 +31,7 @@ namespace KingdomGuardian.Units
 
         protected virtual void Update()
         {
-            if (!IsInitialized || Actor == null || !Actor.IsAlive)
+            if (Time.timeScale == 0f || !IsInitialized || Actor == null || !Actor.IsAlive)
             {
                 return;
             }

@@ -31,10 +31,7 @@ namespace KingdomGuardian.UI
         [SerializeField] private Color disabledButtonColor =
             new Color(0.45f, 0.45f, 0.45f, 0.75f);
 
-        [Header("科技占位提示")]
-        [SerializeField, Min(0.5f)] private float technologyPlaceholderDuration = 2f;
-        [SerializeField] private string technologyPlaceholderMessage =
-            "科技树界面开发中，敬请期待";
+        [SerializeField] private TechnologyPanelController technologyPanel;
 
         private const string CastleDescription =
             "主堡是王国的核心。升级后可为全部士兵提高攻击力与防御力，最高升至 3 级；后续增益由科技树提供。";
@@ -43,7 +40,6 @@ namespace KingdomGuardian.UI
         private CastleProgression _progression;
         private MainCastle _mainCastle;
         private UnitSelection _unitSelection;
-        private float _placeholderRemaining;
 
         private void Start()
         {
@@ -125,20 +121,6 @@ namespace KingdomGuardian.UI
             }
         }
 
-        private void Update()
-        {
-            if (_placeholderRemaining <= 0f)
-            {
-                return;
-            }
-
-            _placeholderRemaining -= Time.unscaledDeltaTime;
-            if (_placeholderRemaining <= 0f)
-            {
-                RefreshBuffDescription();
-            }
-        }
-
         private void OnMainCastleClicked(MainCastle castle)
         {
             if (_unitSelection != null)
@@ -156,14 +138,12 @@ namespace KingdomGuardian.UI
                 return;
             }
 
-            _placeholderRemaining = 0f;
             panelRoot.SetActive(true);
             RefreshAll();
         }
 
         private void ClosePanel()
         {
-            _placeholderRemaining = 0f;
             if (panelRoot != null)
             {
                 panelRoot.SetActive(false);
@@ -204,8 +184,10 @@ namespace KingdomGuardian.UI
                 return;
             }
 
-            _placeholderRemaining = technologyPlaceholderDuration;
-            SetText(buffDescriptionText, technologyPlaceholderMessage);
+            if (technologyPanel != null && technologyPanel.Open(OpenPanel))
+            {
+                ClosePanel();
+            }
         }
 
         private void RefreshAll()

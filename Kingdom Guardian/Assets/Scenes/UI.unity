@@ -11285,8 +11285,7 @@ MonoBehaviour:
   upgradeButtonText: {fileID: 1771043711}
   technologyButton: {fileID: 1376367675}
   disabledButtonColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.75}
-  technologyPlaceholderDuration: 2
-  technologyPlaceholderMessage: "\u79D1\u6280\u6811\u754C\u9762\u5F00\u53D1\u4E2D\uFF0C\u656C\u8BF7\u671F\u5F85"
+  technologyPanel: {fileID: 1868287517}
 --- !u!21 &1164500754
 Material:
   serializedVersion: 8
@@ -19415,13 +19414,14 @@ GameObject:
   m_Component:
   - component: {fileID: 1868287515}
   - component: {fileID: 1868287516}
+  - component: {fileID: 1868287517}
   m_Layer: 5
   m_Name: TechnologyPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1868287515
 RectTransform:
   m_ObjectHideFlags: 0
@@ -19443,6 +19443,63 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1868287517
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1868287514}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99350fddc34d466a8dc523aa386548a7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  slots:
+  - item: {fileID: 9069842729065117598}
+    arrow: {fileID: 8702799238987882202}
+    progressFill: {fileID: 1397494167}
+  - item: {fileID: 2082803291}
+    arrow: {fileID: 396145101}
+    progressFill: {fileID: 2035419628}
+  - item: {fileID: 381446692}
+    arrow: {fileID: 836216915}
+    progressFill: {fileID: 407748359}
+  - item: {fileID: 1801095720}
+    arrow: {fileID: 1021359925}
+    progressFill: {fileID: 1999188770}
+  - item: {fileID: 1761364656}
+    arrow: {fileID: 2060981781}
+    progressFill: {fileID: 1819401036}
+  - item: {fileID: 413031852}
+    arrow: {fileID: 2021376727}
+    progressFill: {fileID: 1237649555}
+  - item: {fileID: 82787994}
+    arrow: {fileID: 1244197449}
+    progressFill: {fileID: 1078904959}
+  - item: {fileID: 388141312}
+    arrow: {fileID: 1052706860}
+    progressFill: {fileID: 1797085174}
+  - item: {fileID: 1684180498}
+    arrow: {fileID: 78697000}
+    progressFill: {fileID: 463855725}
+  progressText: {fileID: 1925037162}
+  goldText: {fileID: 1545474933}
+  woodText: {fileID: 342169108}
+  meatText: {fileID: 1307289784}
+  closeButton: {fileID: 1834081100}
+  categoryText: {fileID: 1744704139}
+  icon: {fileID: 918123895}
+  titleText: {fileID: 1565110009}
+  description: {fileID: 305641602}
+  prerequisite: {fileID: 240391175}
+  prerequisiteDone: {fileID: 1237605360}
+  prerequisiteLocked: {fileID: 664602004}
+  goldCost: {fileID: 1972166328}
+  woodCost: {fileID: 883680179}
+  meatCost: {fileID: 414685674}
+  researchButton: {fileID: 346961433}
+  researchText: {fileID: 760114591}
 --- !u!222 &1868287516
 CanvasRenderer:
   m_ObjectHideFlags: 0

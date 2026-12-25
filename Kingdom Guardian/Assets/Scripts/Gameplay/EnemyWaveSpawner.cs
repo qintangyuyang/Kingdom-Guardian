@@ -81,7 +81,7 @@ namespace KingdomGuardian.Gameplay
 
         private void Update()
         {
-            if (_pending.Count > 0 && spawnArea != null && Time.time >= _nextRetry)
+            if (Time.timeScale > 0f && _pending.Count > 0 && spawnArea != null && Time.time >= _nextRetry)
             {
                 SpawnAvailable();
             }

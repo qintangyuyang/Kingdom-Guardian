@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace KingdomGuardian.Units
@@ -9,12 +10,18 @@ namespace KingdomGuardian.Units
         private float _damage;
         private float _speed;
 
-        public static void Launch(Sprite sprite, Vector3 origin, UnitActor target, float damage, float speed)
+        private float _splashRadius;
+        private float _splashDamage;
+
+        public static void Launch(Sprite sprite, Vector3 origin, UnitActor target, float damage, float speed,
+            float splashRadius = 0f, float splashRatio = 0f)
         {
             var arrow = new GameObject("Arrow").AddComponent<ArrowProjectile>();
             arrow._target = target;
             arrow._damage = damage;
             arrow._speed = speed;
+            arrow._splashRadius = splashRadius;
+            arrow._splashDamage = damage * splashRatio;
             var renderer = arrow.gameObject.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
             renderer.sortingLayerName = "instance";
@@ -27,6 +34,7 @@ namespace KingdomGuardian.Units
 
         private void Update()
         {
+            if (Time.timeScale == 0f) return;
             if (_target == null || !_target.isActiveAndEnabled || !_target.IsAlive)
             {
                 Destroy(gameObject);
@@ -39,12 +47,28 @@ namespace KingdomGuardian.Units
             if (delta.sqrMagnitude <= step * step)
             {
                 _target.Health.TakeDamage(_damage);
+                if (_splashRadius > 0f && _splashDamage > 0f) Splash(destination);
                 Destroy(gameObject);
                 return;
             }
 
             transform.right = delta;
             transform.position += delta.normalized * step;
+        }
+
+        private void Splash(Vector2 center)
+        {
+            // 与警戒搜索相同，先覆盖脚下碰撞体，再按命中时的单位中心距离结算。
+            var hitUnits = new HashSet<UnitActor>();
+            foreach (var collider in Physics2D.OverlapCircleAll(center, _splashRadius + 0.5f))
+            {
+                var unit = collider.GetComponentInParent<UnitActor>();
+                if (unit == null || unit == _target || unit.Faction != UnitFaction.Enemy ||
+                    !unit.isActiveAndEnabled || unit.IsSpawning || !unit.IsAlive ||
+                    (unit.Movement.Position - center).sqrMagnitude > _splashRadius * _splashRadius ||
+                    !hitUnits.Add(unit)) continue;
+                unit.Health.TakeDamage(_splashDamage);
+            }
         }
     }
 }

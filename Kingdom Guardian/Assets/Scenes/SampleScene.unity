@@ -3830,6 +3830,7 @@ GameObject:
   - component: {fileID: 942560268}
   - component: {fileID: 942560272}
   - component: {fileID: 942560273}
+  - component: {fileID: 942560274}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -3914,6 +3915,98 @@ MonoBehaviour:
   level3GoldCost: 150
   level3WoodCost: 250
   level3SheepCost: 100
+--- !u!114 &942560274
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 942560267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c543528906d4e83b740fc404468a981, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  nodes:
+  - title: "\u589E\u52DF\u5DE5\u5175"
+    icon: {fileID: 21300000, guid: df5fa8338043fa545b66415111a01e97, type: 3}
+    detailIcon: {fileID: 0}
+    overlay: {fileID: 0}
+    prerequisite: -1
+    gold: 80
+    wood: 60
+    meat: 20
+  - title: "\u5DE5\u5175\u6269\u7F16"
+    icon: {fileID: 21300000, guid: df5fa8338043fa545b66415111a01e97, type: 3}
+    detailIcon: {fileID: 0}
+    overlay: {fileID: 21300000, guid: df5fa8338043fa545b66415111a01e97, type: 3}
+    prerequisite: 0
+    gold: 120
+    wood: 100
+    meat: 60
+  - title: "\u9AD8\u6548\u91C7\u96C6"
+    icon: {fileID: 21300000, guid: a5824db5c9415a940a1aa4b718b1267b, type: 3}
+    detailIcon: {fileID: 0}
+    overlay: {fileID: 21300000, guid: 11f7dc39a7817884d839615253f76701, type: 3}
+    prerequisite: 1
+    gold: 200
+    wood: 140
+    meat: 100
+  - title: "\u5F13\u624B\u62DB\u52DF"
+    icon: {fileID: 21300000, guid: e57a355253df1234984306dbb590dbdd, type: 3}
+    detailIcon: {fileID: 0}
+    overlay: {fileID: 0}
+    prerequisite: -1
+    gold: 100
+    wood: 80
+    meat: 40
+  - title: "\u7BAD\u672F\u7CBE\u7814"
+    icon: {fileID: 21300000, guid: d36a76b6e7cef4047ad586c0080fa9a3, type: 3}
+    detailIcon: {fileID: 0}
+    overlay: {fileID: 0}
+    prerequisite: 3
+    gold: 150
+    wood: 100
+    meat: 60
+  - title: "\u70B8\u88C2\u7BAD"
+    icon: {fileID: 21300000, guid: 0fa19d73882c41178bd9f80f5cf7cb98, type: 3}
+    detailIcon: {fileID: 21300000, guid: 17aef07305853d24d93307bf26f677ad, type: 3}
+    overlay: {fileID: 0}
+    prerequisite: 4
+    gold: 180
+    wood: 120
+    meat: 60
+  - title: "\u67AA\u5175\u62DB\u52DF"
+    icon: {fileID: 21300000, guid: 6342e4f534078544084f6a32a91555b8, type: 3}
+    detailIcon: {fileID: 0}
+    overlay: {fileID: 0}
+    prerequisite: -1
+    gold: 120
+    wood: 80
+    meat: 60
+  - title: "\u6CBB\u7597\u5175\u62DB\u52DF"
+    icon: {fileID: 21300000, guid: 6f993d2a257ce194e95ef9a83bf8db78, type: 3}
+    detailIcon: {fileID: 0}
+    overlay: {fileID: 0}
+    prerequisite: 6
+    gold: 160
+    wood: 140
+    meat: 90
+  - title: "\u6218\u5730\u533B\u672F"
+    icon: {fileID: 21300000, guid: f900b034577e88a44ae27244ffa114bd, type: 3}
+    detailIcon: {fileID: 0}
+    overlay: {fileID: 0}
+    prerequisite: 7
+    gold: 220
+    wood: 160
+    meat: 130
+  firstWorkerLimit: 2
+  secondWorkerLimit: 3
+  harvestBonus: 2
+  arrowBonus: 2
+  splashRadius: 1.5
+  splashPercent: 50
+  healBonus: 3
 --- !u!114 &942560273
 MonoBehaviour:
   m_ObjectHideFlags: 0

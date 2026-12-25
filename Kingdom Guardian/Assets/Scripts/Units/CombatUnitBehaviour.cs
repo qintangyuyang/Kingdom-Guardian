@@ -24,6 +24,7 @@ namespace KingdomGuardian.Units
         private bool _secondSwing;
         private float _nextScan;
         private float _nextRepath;
+        private float _nextCastleRetry;
         private float _nextAttack;
         private float _hitTime = -1f;
 
@@ -51,20 +52,21 @@ namespace KingdomGuardian.Units
 
         public override void Tick(float deltaTime)
         {
+            if (Actor.Faction == UnitFaction.Enemy)
+            {
+                TickEnemy();
+                return;
+            }
+
             if (State == UnitState.Moving || State == UnitState.ReturningToGuard)
             {
                 if (!Actor.Movement.IsMoving) EnterIdle();
                 return;
             }
 
-            if (Actor.Faction != UnitFaction.Player) return;
             if (State == UnitState.Idle)
             {
-                if (Time.time >= _nextScan)
-                {
-                    _nextScan = Time.time + 0.2f;
-                    ScanForEnemies();
-                }
+                TryAcquireTarget();
                 return;
             }
 
@@ -77,15 +79,87 @@ namespace KingdomGuardian.Units
             if (!FollowOrAttack()) EndAttack();
         }
 
-        private static bool CanAttack(UnitActor unit)
+        private void TickEnemy()
         {
-            return unit != null && unit.isActiveAndEnabled && unit.Faction == UnitFaction.Enemy
+            // 敌兵的警戒圈跟随自身移动。目标仍在范围内时只为更高优先级的士兵转火。
+            if (State == UnitState.Pursuing || State == UnitState.Attacking)
+            {
+                if (CanAttack(AttackTarget) &&
+                    (AttackTarget.Movement.Position - Actor.Movement.Position).sqrMagnitude <= guardRadius * guardRadius)
+                {
+                    if (TargetPriority(AttackTarget) > 0 && TryAcquireTarget()) return;
+                    if (FollowOrAttack()) return;
+                }
+
+                EnterIdle();
+                _nextScan = 0f;
+            }
+
+            if (!TryAcquireTarget()) TickCastle();
+        }
+
+        private static int TargetPriority(UnitActor unit)
+        {
+            switch (unit.Type)
+            {
+                case UnitType.Pawn: return 2;
+                case UnitType.Monk: return 1;
+                default: return 0;
+            }
+        }
+
+        private void TickCastle()
+        {
+            var castle = MainCastle.Instance;
+            if (castle == null || !castle.isActiveAndEnabled)
+            {
+                if (State != UnitState.Idle) EnterIdle();
+                return;
+            }
+
+            var position = Actor.Movement.Position;
+            var edge = castle.ClosestPoint(position);
+            if ((position - edge).sqrMagnitude <= attackRange * attackRange)
+            {
+                // 攻堡阶段只播攻击动作，主堡暂不结算伤害。
+                if (State != UnitState.AttackingCastle)
+                {
+                    Actor.Movement.Stop();
+                    SetState(UnitState.AttackingCastle);
+                    Actor.Presenter.ShowIdle();
+                }
+                var center = (Vector2)castle.transform.position;
+                Actor.Movement.FaceTowards(center);
+                if (Time.time >= _nextAttack) PlayAttack(center - position);
+                return;
+            }
+
+            if (Actor.Movement.IsMoving || Time.time < _nextCastleRetry) return;
+            var range = attackRange - Actor.Movement.ArriveDistance;
+            // 主堡侧面可能被地形挡住，最近的外沿不可达时改从正门接近。
+            if (Actor.Movement.MoveIntoRange(edge, range - 0.1f, range) ||
+                Actor.Movement.MoveIntoRange(castle.ClosestPoint(castle.DeliveryPoint), range - 0.1f, range))
+            {
+                SetState(UnitState.AdvancingToCastle);
+                Actor.Presenter.ShowRun();
+            }
+            else
+            {
+                EnterIdle();
+                _nextCastleRetry = Time.time + 1f;
+            }
+        }
+
+        private bool CanAttack(UnitActor unit)
+        {
+            return unit != null && unit.isActiveAndEnabled && unit.Faction != Actor.Faction
                 && unit.IsAlive && !unit.IsSpawning;
         }
 
         private void OnCollisionStay2D(Collision2D collision)
         {
-            if (State != UnitState.Pursuing && State != UnitState.ReturningToGuard) return;
+            if (State != UnitState.Pursuing && State != UnitState.ReturningToGuard &&
+                State != UnitState.AdvancingToCastle) return;
             var other = collision.collider;
             var ally = other.TryGetComponent<UnitActor>(out var unit) && unit.Faction == Actor.Faction;
             if (!ally && !other.TryGetComponent<SheepBehaviour>(out _)) return;
@@ -117,43 +191,64 @@ namespace KingdomGuardian.Units
             return (unit.Movement.Position - _guardPoint).sqrMagnitude <= guardRadius * guardRadius;
         }
 
-        private void ScanForEnemies()
+        private bool TryAcquireTarget()
         {
+            if (Time.time < _nextScan) return false;
+            _nextScan = Time.time + 0.2f;
             _guardPoint = Actor.Movement.Position;
             // 碰撞体在脚下，先扩大查询半格，再按士兵中心精确判断距离。
             Physics2D.OverlapCircle(_guardPoint, guardRadius + 0.5f, new ContactFilter2D(), _hits);
             _candidates.Clear();
             foreach (var hit in _hits)
             {
-                if (hit.TryGetComponent<UnitActor>(out var unit) && CanAttack(unit) && InsideGuardArea(unit))
-                {
-                    _candidates.Add(unit);
-                }
+                if (!hit.TryGetComponent<UnitActor>(out var unit) || !CanAttack(unit) || !InsideGuardArea(unit)) continue;
+                if (AttackTarget != null && TargetPriority(unit) >= TargetPriority(AttackTarget)) continue;
+                _candidates.Add(unit);
             }
 
-            if (_candidates.Count == 0) return;
-            _candidates.Sort(CompareDistance);
+            if (_candidates.Count == 0) return false;
+            _candidates.Sort(CompareTargets);
             foreach (var unit in _candidates)
             {
-                if (BeginAttack(unit, false)) return;
+                if (BeginAttack(unit, false)) return true;
             }
-            EnterIdle();
+            return false;
         }
 
-        private int CompareDistance(UnitActor a, UnitActor b)
+        private int CompareTargets(UnitActor a, UnitActor b)
         {
+            if (Actor.Faction == UnitFaction.Enemy)
+            {
+                var priority = TargetPriority(a).CompareTo(TargetPriority(b));
+                if (priority != 0) return priority;
+            }
             return (a.Movement.Position - _guardPoint).sqrMagnitude
                 .CompareTo((b.Movement.Position - _guardPoint).sqrMagnitude);
         }
 
         private bool BeginAttack(UnitActor target, bool manual)
         {
+            var position = target.Movement.Position;
+            var delta = position - Actor.Movement.Position;
+            var needsPath = delta.sqrMagnitude > attackRange * attackRange;
+            // 确认能够追到新目标再取消正在进行的攻击。
+            if (needsPath && !TryPursue(position)) return false;
             _manual = manual;
             AttackTarget = target;
             _hitTime = -1f;
-            Actor.Movement.Stop();
-            Actor.Presenter.ShowIdle();
-            return FollowOrAttack();
+            if (!needsPath) AttackInRange(position, delta);
+            return true;
+        }
+
+        private bool TryPursue(Vector2 position)
+        {
+            var stopRange = Mathf.Max(0.05f, attackRange - Actor.Movement.ArriveDistance);
+            if (!Actor.Movement.MoveIntoRange(position, stopRange - 0.1f, stopRange)) return false;
+            _lastTargetPosition = position;
+            _nextRepath = Time.time + 0.2f;
+            SetState(UnitState.Pursuing);
+            Actor.Presenter.ShowRun();
+            return true;
         }
 
         private bool FollowOrAttack()
@@ -170,15 +265,15 @@ namespace KingdomGuardian.Units
                     return true;
                 }
 
-                _lastTargetPosition = position;
-                _nextRepath = Time.time + 0.2f;
-                var stopRange = Mathf.Max(0.05f, attackRange - Actor.Movement.ArriveDistance);
-                if (!Actor.Movement.MoveIntoRange(position, stopRange - 0.1f, stopRange)) return false;
-                SetState(UnitState.Pursuing);
-                Actor.Presenter.ShowRun();
-                return true;
+                return TryPursue(position);
             }
 
+            AttackInRange(position, delta);
+            return AttackTarget.IsAlive;
+        }
+
+        private void AttackInRange(Vector2 position, Vector2 delta)
+        {
             if (Actor.Movement.IsMoving) Actor.Movement.Stop();
             Actor.Movement.FaceTowards(position);
             if (State != UnitState.Attacking)
@@ -191,26 +286,34 @@ namespace KingdomGuardian.Units
             {
                 _hitTime = -1f;
                 Strike();
-                if (!AttackTarget.IsAlive) return false;
+                if (!AttackTarget.IsAlive) return;
             }
 
             if (Time.time >= _nextAttack)
             {
-                Actor.Presenter.ShowAttack(delta, _secondSwing, attackInterval);
-                _secondSwing = !_secondSwing;
-                _nextAttack = Time.time + attackInterval;
+                PlayAttack(delta);
                 // 挥砍、刺击和松弦分别位于各自动画周期的不同位置。
                 float hitFraction = Actor.Type == UnitType.Archer ? 0.65f :
                     Actor.Type == UnitType.Lancer ? 1f / 3f : 0.5f;
                 _hitTime = Time.time + attackInterval * hitFraction;
             }
-            return true;
+        }
+
+        private void PlayAttack(Vector2 delta)
+        {
+            Actor.Presenter.ShowAttack(delta, _secondSwing, attackInterval);
+            _secondSwing = !_secondSwing;
+            _nextAttack = Time.time + attackInterval;
         }
 
         private void Strike()
         {
             var castle = CastleProgression.Instance;
-            var damage = attackDamage * (castle != null ? castle.AttackMultiplier : 1f);
+            var damage = attackDamage;
+            if (Actor.Faction == UnitFaction.Player && castle != null)
+            {
+                damage *= castle.AttackMultiplier;
+            }
             if (Actor.Type == UnitType.Archer)
             {
                 ArrowProjectile.Launch(arrowSprite, transform.position, AttackTarget, damage, arrowSpeed);

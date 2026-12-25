@@ -30,5 +30,7 @@ namespace KingdomGuardian.Units
         Pursuing,
         Attacking,
         ReturningToGuard,
+        AdvancingToCastle,
+        AttackingCastle,
     }
 }

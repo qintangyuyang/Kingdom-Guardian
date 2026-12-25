@@ -145,6 +145,8 @@ public sealed class DustCheck : MonoBehaviour
         }
         Info("Area "+painted+" painted "+free+" walkable, wave "+director.CurrentWave+" remaining "+director.TimeRemaining);
         Require(painted==20&&free>1,"painted");
+        // 隔离双方交战，确保第一波存活以验证跨波次增援。
+        foreach(var player in players)if(player!=null)player.gameObject.SetActive(false);
         var timeout=Time.realtimeSinceStartup+65f;
         Time.timeScale=10;
         while(director.Phase==WavePhase.Preparation&&Time.realtimeSinceStartup<timeout)
@@ -172,21 +174,25 @@ public sealed class DustCheck : MonoBehaviour
         Info("Wave 1 spawn after preparation PASS "+firstPos+" smoke "+(Time.time-start)+"s");
         // 恢复物理后的前几帧最容易发生从原点插值到出生位置的闪跳。
         var visual=Visible(one).transform;
-        var until=Time.time+0.15f;
+        var revealed=Time.time;
+        var until=revealed+0.15f;
         do
         {
-            Require(Vector3.Distance(visual.position,firstPos)<0.001f,"spawn drift "+visual.position+" vs "+firstPos);
+            var maxTravel=(Time.time-revealed+Time.fixedDeltaTime)*one.Movement.MoveSpeed;
+            Require(Vector3.Distance(visual.position,firstPos)<=maxTravel+.001f,"spawn drift "+visual.position+" vs "+firstPos);
             yield return null;
         }while(Time.time<until);
         Require(one.GetComponent<Rigidbody2D>().interpolation==RigidbodyInterpolation2D.Interpolate,"movement interpolation");
+        Require(one.Behaviour.State==UnitState.AdvancingToCastle&&one.Movement.IsMoving,"enemy march");
         Time.timeScale=10;
         while(director.CurrentWave==1&&Time.realtimeSinceStartup<timeout)yield return null;
         Require(director.Phase==WavePhase.Preparation&&director.CurrentWave==2&&Enemies().Single()==one,"keep previous");
+        Require(one.Behaviour.State==UnitState.AttackingCastle,"siege in preparation");
         while(director.Phase==WavePhase.Preparation&&Time.realtimeSinceStartup<timeout)yield return null;
         Time.timeScale=1;
         var two=Enemies().Single(u=>u!=one);
         var secondPos=two.transform.position;
-        Require(one!=null&&Enemies().Length==2&&area.HasTile(area.WorldToCell(secondPos))&&area.WorldToCell(firstPos)!=area.WorldToCell(secondPos),"wave 2 placement");
+        Require(one!=null&&Enemies().Length==2&&area.HasTile(area.WorldToCell(secondPos))&&area.WorldToCell(one.transform.position)!=area.WorldToCell(secondPos),"wave 2 placement");
         CheckActive(two,false);
         Info("Wave 2 reinforcement PASS "+firstPos+" "+secondPos);
         yield return new WaitForSeconds(.85f);

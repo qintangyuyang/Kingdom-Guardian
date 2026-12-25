@@ -11,15 +11,15 @@ namespace KingdomGuardian.Gameplay
     }
 
     /// <summary>
-    /// 按配置交替进入准备期与战斗期，最后一波结束时停止计时，场上单位继续行动。
+    /// 仅开局进入准备期，此后每次战斗倒计时结束立即增援。最后一波结束时停止计时，场上单位继续行动。
     /// 由场景中配置的刷怪器处理战斗阶段的增援。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class WaveDirector : MonoBehaviour
     {
         [Header("倒计时")]
-        [SerializeField, Min(0.1f)] private float preparationDuration = 45f;
-        [SerializeField, Min(0.1f)] private float combatDuration = 90f;
+        [SerializeField, Min(0.1f), Tooltip("仅在第一波敌军出现前倒计时。")] private float preparationDuration = 45f;
+        [SerializeField, Min(0.1f), Tooltip("每波战斗时长，倒计时结束立即生成下一波。")] private float combatDuration = 60f;
 
         [Header("波次刷怪器")]
         [SerializeField] private MonoBehaviour waveSpawnerBehaviour;
@@ -119,9 +119,7 @@ namespace KingdomGuardian.Gameplay
             }
 
             CurrentWave++;
-            Phase = WavePhase.Preparation;
-            TimeRemaining = preparationDuration;
-            PhaseChanged?.Invoke(Phase, CurrentWave);
+            EnterCombat();
         }
 
         private void FinishWaves()

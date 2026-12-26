@@ -12,6 +12,8 @@ namespace KingdomGuardian.Units
     {
         [SerializeField, Min(0f)] private float guardRadius = 5f;
         [SerializeField, Min(0.1f)] private float attackRange = 0.8f;
+        [SerializeField, Min(0f), Tooltip("敌兵攻堡时距主堡外沿的最大距离（格）。0 表示沿用对士兵的射程。")]
+        private float castleAttackRange;
         [SerializeField, Min(0f)] private float attackDamage = 15f;
         [SerializeField, Min(0.1f)] private float attackInterval = 1f;
         [SerializeField] private Sprite arrowSprite;
@@ -120,7 +122,9 @@ namespace KingdomGuardian.Units
 
             var position = Actor.Movement.Position;
             var edge = castle.ClosestPoint(position);
-            if ((position - edge).sqrMagnitude <= attackRange * attackRange)
+            // 寻路和出手共用攻堡射程，避免远程兵在平台下提前停步。
+            var castleRange = castleAttackRange > 0f ? Mathf.Min(attackRange, castleAttackRange) : attackRange;
+            if ((position - edge).sqrMagnitude <= castleRange * castleRange)
             {
                 // 攻堡阶段只播攻击动作，主堡暂不结算伤害。
                 if (State != UnitState.AttackingCastle)
@@ -136,7 +140,7 @@ namespace KingdomGuardian.Units
             }
 
             if (Actor.Movement.IsMoving || Time.time < _nextCastleRetry) return;
-            var range = attackRange - Actor.Movement.ArriveDistance;
+            var range = Mathf.Max(0.05f, castleRange - Actor.Movement.ArriveDistance);
             // 主堡侧面可能被地形挡住，最近的外沿不可达时改从正门接近。
             if (Actor.Movement.MoveIntoRange(edge, range - 0.1f, range) ||
                 Actor.Movement.MoveIntoRange(castle.ClosestPoint(castle.DeliveryPoint), range - 0.1f, range))

@@ -199,6 +199,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   guardRadius: 5
   attackRange: 4
+  castleAttackRange: 1.5
   attackDamage: 10
   attackInterval: 1
   arrowSprite: {fileID: 21300000, guid: 055af3d9129109e468d0053592638e2f, type: 3}

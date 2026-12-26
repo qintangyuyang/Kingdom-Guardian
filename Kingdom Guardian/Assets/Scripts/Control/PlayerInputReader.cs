@@ -60,6 +60,15 @@ namespace KingdomGuardian.Control
 
         private void Update()
         {
+#if UNITY_EDITOR
+            // 科技页暂停时忽略快捷键，关闭后由面板恢复原来的速度。
+            if (Input.GetKeyDown(KeyCode.T) && Time.timeScale > 0f)
+            {
+                Time.timeScale = Time.timeScale == 2f ? 1f : 2f;
+                Debug.Log($"游戏速度已切换至 {Time.timeScale} 倍", this);
+            }
+#endif
+
             if (Input.touchCount > 0)
             {
                 // 鼠标在编辑器里模拟触摸时只保留触摸通道，避免同一指针被处理两次。

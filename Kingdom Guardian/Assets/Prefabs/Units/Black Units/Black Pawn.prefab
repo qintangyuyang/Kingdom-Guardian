@@ -124,7 +124,7 @@ GameObject:
   - component: {fileID: 5186652420192771144}
   - component: {fileID: 4768209539403709011}
   - component: {fileID: 3469631501622424039}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Black Pawn
   m_TagString: Untagged
   m_Icon: {fileID: 0}

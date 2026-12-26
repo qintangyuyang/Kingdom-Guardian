@@ -184,7 +184,7 @@ GameObject:
   - component: {fileID: 867700186220691770}
   - component: {fileID: 4219579188781346324}
   - component: {fileID: 2425081483485047709}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Black Warrior
   m_TagString: Untagged
   m_Icon: {fileID: 0}

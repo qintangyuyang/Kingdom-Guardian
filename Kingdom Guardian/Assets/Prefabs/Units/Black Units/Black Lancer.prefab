@@ -18,7 +18,7 @@ GameObject:
   - component: {fileID: 5893751779003059369}
   - component: {fileID: 2490507622418378870}
   - component: {fileID: 5146438541232895574}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Black Lancer
   m_TagString: Untagged
   m_Icon: {fileID: 0}

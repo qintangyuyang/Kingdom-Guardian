@@ -124,7 +124,7 @@ GameObject:
   - component: {fileID: 4343778729148105317}
   - component: {fileID: 7815308413916857311}
   - component: {fileID: 2344904319147666963}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Black Archer
   m_TagString: Untagged
   m_Icon: {fileID: 0}

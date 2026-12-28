@@ -21,6 +21,7 @@ namespace KingdomGuardian.Units
         private UnitAnimationPresenter _presenter;
         private UnitSelectionHighlight _selectionHighlight;
         private bool _dying;
+        private int _spawnWave = 1;
 
         public UnitType Type => unitType;
         public UnitFaction Faction => faction;
@@ -99,6 +100,13 @@ namespace KingdomGuardian.Units
             }
         }
 
+        // 记录原定的增援波次，排队补出和跨波存活都不改变击杀奖励。
+        internal void InitializeForWave(int waveNumber, int health)
+        {
+            _spawnWave = waveNumber;
+            Health.InitializeForSpawn(health);
+        }
+
         private void FinishSpawn()
         {
             IsSpawning = false;
@@ -116,7 +124,7 @@ namespace KingdomGuardian.Units
             if (!Health.IsAlive && faction == UnitFaction.Enemy && attacker == UnitFaction.Player)
             {
                 var inventory = PlayerResourceInventory.Instance;
-                if (inventory != null) inventory.GrantKillReward();
+                if (inventory != null) inventory.GrantKillReward(_spawnWave);
             }
         }
 

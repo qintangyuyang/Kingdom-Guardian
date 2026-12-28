@@ -15,10 +15,13 @@ namespace KingdomGuardian.Resources
         [SerializeField, Min(0)] private int startingWood = 60;
         [SerializeField, Min(0)] private int startingSheep = 30;
 
-        [Header("每击杀一名敌兵的奖励")]
+        [Header("击杀奖励（首波每名敌兵）")]
         [SerializeField, InspectorName("黄金"), Min(0)] private int killGold = 50;
         [SerializeField, InspectorName("木材"), Min(0)] private int killWood = 40;
         [SerializeField, InspectorName("羊肉"), Min(0)] private int killMeat = 20;
+        [SerializeField, InspectorName("每波增幅（%）"), Min(0f)]
+        [Tooltip("按敌兵所属波次，每波增加首波奖励的该百分比，累计后四舍五入。")]
+        private float killRewardGrowthPercent = 5f;
 
         private readonly Dictionary<ResourceType, int> _amounts = new Dictionary<ResourceType, int>();
 
@@ -65,11 +68,19 @@ namespace KingdomGuardian.Resources
             SetAmount(type, GetAmount(type) + amount);
         }
 
-        public void GrantKillReward()
+        public void GrantKillReward(int waveNumber = 1)
         {
-            Add(ResourceType.Gold, killGold);
-            Add(ResourceType.Wood, killWood);
-            Add(ResourceType.Sheep, killMeat);
+            var percent = 100d + (Math.Max(1, waveNumber) - 1) * (double)killRewardGrowthPercent;
+            AddKillReward(ResourceType.Gold, killGold, percent);
+            AddKillReward(ResourceType.Wood, killWood, percent);
+            AddKillReward(ResourceType.Sheep, killMeat, percent);
+        }
+
+        private void AddKillReward(ResourceType type, int baseAmount, double percent)
+        {
+            // 只对最终奖励取整，确保 52.5 按 53 入库。无限增援时避免库存溢出。
+            var amount = Math.Round(baseAmount * percent / 100d, MidpointRounding.AwayFromZero);
+            Add(type, (int)Math.Min(amount, int.MaxValue - GetAmount(type)));
         }
 
         public bool TrySpend(ResourceType type, int amount)

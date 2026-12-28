@@ -21,6 +21,7 @@ namespace KingdomGuardian.Gameplay
         {
             public UnitActor Prefab;
             public AgentFootprint Footprint;
+            public int WaveNumber;
             public int Health;
             public int Remaining;
         }
@@ -60,6 +61,7 @@ namespace KingdomGuardian.Gameplay
                 {
                     Prefab = prefab,
                     Footprint = AgentFootprint.FromCollider(box, prefab.transform),
+                    WaveNumber = waveNumber,
                     Health = Mathf.Max(1, group.health),
                     Remaining = group.count,
                 });
@@ -124,7 +126,7 @@ namespace KingdomGuardian.Gameplay
                     if (!CanSpawn(group.Footprint, position)) continue;
                     _available.RemoveAt(i);
                     var unit = Instantiate(group.Prefab, position, Quaternion.identity, enemyParent);
-                    unit.Health.InitializeForSpawn(group.Health);
+                    unit.InitializeForWave(group.WaveNumber, group.Health);
                     group.Remaining--;
                 }
 

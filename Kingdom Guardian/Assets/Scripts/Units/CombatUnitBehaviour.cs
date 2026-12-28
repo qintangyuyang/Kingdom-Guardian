@@ -21,6 +21,7 @@ namespace KingdomGuardian.Units
 
         private readonly List<Collider2D> _hits = new List<Collider2D>();
         private readonly List<UnitActor> _candidates = new List<UnitActor>();
+        private Vector2? _interruptedDestination;
         private Vector2 _guardPoint;
         private Vector2 _lastTargetPosition;
         private bool _manual;
@@ -52,6 +53,7 @@ namespace KingdomGuardian.Units
         {
             if (Actor.Faction != UnitFaction.Player || !CanAttack(tap.NearestUnit)) return false;
 
+            _interruptedDestination = null;
             // 点选正在自动攻击的目标，只改变追击范围，不打断当前这次出手。
             if (AttackTarget == tap.NearestUnit)
             {
@@ -65,6 +67,7 @@ namespace KingdomGuardian.Units
 
         public override void HandleDefaultTap(in WorldTap tap)
         {
+            _interruptedDestination = null;
             MoveTo(tap.WorldPoint, UnitState.Moving);
         }
 
@@ -79,6 +82,7 @@ namespace KingdomGuardian.Units
             if (State == UnitState.Moving || State == UnitState.ReturningToGuard)
             {
                 if (!Actor.Movement.IsMoving) EnterIdle();
+                else if (State == UnitState.Moving) ScanWhileMoving();
                 return;
             }
 
@@ -95,6 +99,21 @@ namespace KingdomGuardian.Units
             }
 
             if (!FollowOrAttack()) EndAttack();
+        }
+
+        private void ScanWhileMoving()
+        {
+            // 追击寻路会覆盖当前路径，先记住玩家指令对应的可走终点。
+            var destination = Actor.Movement.Destination;
+            if (TryAcquireTarget())
+            {
+                _interruptedDestination = destination;
+            }
+            else if (!Actor.Movement.IsMoving)
+            {
+                // 尝试接近不可达的敌人会停止移动，恢复原路线。
+                MoveTo(destination, UnitState.Moving);
+            }
         }
 
         private void TickEnemy()
@@ -339,6 +358,18 @@ namespace KingdomGuardian.Units
 
         private void EndAttack()
         {
+            if (_interruptedDestination is Vector2 destination)
+            {
+                // 沿途战斗结束后先检查附近的其他敌兵，避免两次攻击之间折返。
+                AttackTarget = null;
+                _nextScan = 0f;
+                if (TryAcquireTarget()) return;
+
+                _interruptedDestination = null;
+                MoveTo(destination, UnitState.Moving);
+                return;
+            }
+
             if (!_manual && Vector2.Distance(Actor.Movement.Position, _guardPoint) > Actor.Movement.ArriveDistance)
             {
                 MoveTo(_guardPoint, UnitState.ReturningToGuard);

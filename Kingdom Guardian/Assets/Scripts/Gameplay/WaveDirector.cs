@@ -1,4 +1,5 @@
 using System;
+using KingdomGuardian.Core;
 using UnityEngine;
 
 namespace KingdomGuardian.Gameplay
@@ -17,8 +18,10 @@ namespace KingdomGuardian.Gameplay
     public sealed class WaveDirector : MonoBehaviour
     {
         [Header("倒计时")]
-        [SerializeField, Min(0.1f), Tooltip("仅在第一波敌军出现前倒计时。")] private float preparationDuration = 45f;
-        [SerializeField, Min(0.1f), Tooltip("每波战斗时长，倒计时结束立即生成下一波。")] private float combatDuration = 60f;
+        [SerializeField, InspectorValue, Min(0.1f), Tooltip("游戏开始后到第一波敌兵出现的时间。只在开局倒计时一次。")]
+        private float preparationDuration = 45f;
+        [SerializeField, InspectorValue, Min(0.1f), Tooltip("每次战斗倒计时结束立即增援。配置用完后仍按这个间隔重复最后一波。")]
+        private float combatDuration = 60f;
 
         [Header("波次刷怪器")]
         [SerializeField] private MonoBehaviour waveSpawnerBehaviour;

@@ -45,6 +45,9 @@ namespace KingdomGuardian.UI
 
             _labelPosition = quantityLabel.rectTransform.anchoredPosition;
             _labelSize = quantityLabel.rectTransform.sizeDelta;
+            // 工兵的三种产量共用中间属性栏，保留左右两栏的位置。
+            powerLabel.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 120f);
+            power.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 120f);
             foreach (var text in new[] { stockGold, stockWood, stockMeat, total, title, description, life,
                          powerLabel, power, rangeLabel, range, quantityLabel, quantity, costGold, costWood, costMeat, confirmText })
                 RecruitRow.FitLabel(text);
@@ -172,8 +175,12 @@ namespace KingdomGuardian.UI
             }
             else if (unit.TryGetComponent<WorkerBehaviour>(out var worker))
             {
-                powerLabel.text = "每趟采集";
-                power.text = worker.CarryCapacity.ToString();
+                var gold = worker.GetHarvestAmount(ResourceType.Gold);
+                var wood = worker.GetHarvestAmount(ResourceType.Wood);
+                var meat = worker.GetHarvestAmount(ResourceType.Sheep);
+                var sameAmount = gold == wood && wood == meat;
+                powerLabel.text = sameAmount ? "每趟采集" : "每趟 金/木/肉";
+                power.text = sameAmount ? gold.ToString() : $"{gold}/{wood}/{meat}";
                 rangeLabel.text = "耗时";
                 range.text = $"{worker.GatherDuration:0.##} 秒";
             }

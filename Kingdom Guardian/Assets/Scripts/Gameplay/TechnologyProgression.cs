@@ -1,5 +1,6 @@
 using System;
 using KingdomGuardian.Buildings;
+using KingdomGuardian.Core;
 using KingdomGuardian.Resources;
 using KingdomGuardian.Units;
 using UnityEngine;
@@ -9,29 +10,33 @@ namespace KingdomGuardian.Gameplay
     // 顺序与科技页三行三列一一对应。显示名可以改，不用名称判断科技效果。
     public enum TechnologyId
     {
-        [InspectorName("主堡满级")] Castle = -1,
-        [InspectorName("1-1 增募工兵")] WorkerRecruitment = 0,
-        [InspectorName("1-2 工兵扩编")] WorkerExpansion = 1,
-        [InspectorName("1-3 高效采集")] EfficientHarvest = 2,
-        [InspectorName("2-1 弓手招募")] ArcherRecruitment = 3,
-        [InspectorName("2-2 箭术精研")] Archery = 4,
-        [InspectorName("2-3 炸裂箭")] ExplosiveArrow = 5,
-        [InspectorName("3-1 枪兵招募")] LancerRecruitment = 6,
-        [InspectorName("3-2 治疗兵招募")] MonkRecruitment = 7,
-        [InspectorName("3-3 战地医术")] FieldMedicine = 8
+        [InspectorName("Max Castle Level")] Castle = -1,
+        [InspectorName("1-1 Worker Recruitment")] WorkerRecruitment = 0,
+        [InspectorName("1-2 Worker Expansion")] WorkerExpansion = 1,
+        [InspectorName("1-3 Efficient Harvest")] EfficientHarvest = 2,
+        [InspectorName("2-1 Archer Recruitment")] ArcherRecruitment = 3,
+        [InspectorName("2-2 Archery")] Archery = 4,
+        [InspectorName("2-3 Explosive Arrow")] ExplosiveArrow = 5,
+        [InspectorName("3-1 Lancer Recruitment")] LancerRecruitment = 6,
+        [InspectorName("3-2 Monk Recruitment")] MonkRecruitment = 7,
+        [InspectorName("3-3 Field Medicine")] FieldMedicine = 8
     }
 
     [Serializable]
     public sealed class TechnologyDefinition
     {
-        [InspectorName("名称")] public string title;
-        [InspectorName("图标")] public Sprite icon;
-        [InspectorName("详情图标（留空沿用图标）")] public Sprite detailIcon;
-        [InspectorName("叠加图标（可选）")] public Sprite overlay;
-        [InspectorName("前置科技")] public TechnologyId prerequisite = TechnologyId.Castle;
-        [InspectorName("黄金"), Min(0)] public int gold;
-        [InspectorName("木材"), Min(0)] public int wood;
-        [InspectorName("羊肉"), Min(0)] public int meat;
+        [Tooltip("科技节点在游戏中显示的名称。")] public string title;
+        [Tooltip("科技树节点显示的图标。")] public Sprite icon;
+        [Tooltip("科技详情使用的图标。留空时沿用节点图标。")] public Sprite detailIcon;
+        [Tooltip("叠加在主图标上的装饰，可留空。")] public Sprite overlay;
+        [InspectorValue, Tooltip("主堡满级后，需要先完成这项研究。选择主堡满级时可以直接研究。")]
+        public TechnologyId prerequisite = TechnologyId.Castle;
+        [InspectorValue, Min(0), Tooltip("研究该项科技一次需要消耗的黄金。")]
+        public int gold;
+        [InspectorValue, Min(0), Tooltip("研究该项科技一次需要消耗的木材。")]
+        public int wood;
+        [InspectorValue, Min(0), Tooltip("研究该项科技一次需要消耗的羊肉。")]
+        public int meat;
 
         public bool CanAfford(PlayerResourceInventory inventory)
         {
@@ -48,13 +53,20 @@ namespace KingdomGuardian.Gameplay
         [SerializeField] private TechnologyDefinition[] nodes = new TechnologyDefinition[Count];
 
         [Header("研究效果（仅我方）")]
-        [SerializeField, InspectorName("增募后工兵上限"), Min(1)] private int firstWorkerLimit = 2;
-        [SerializeField, InspectorName("扩编后工兵上限"), Min(1)] private int secondWorkerLimit = 3;
-        [SerializeField, InspectorName("每趟额外采集"), Min(0)] private int harvestBonus = 2;
-        [SerializeField, InspectorName("弓箭基础伤害加成"), Min(0)] private float arrowBonus = 2f;
-        [SerializeField, InspectorName("爆炸半径（格）"), Min(0)] private float splashRadius = 1.5f;
-        [SerializeField, InspectorName("溅射伤害百分比"), Range(0, 100)] private int splashPercent = 50;
-        [SerializeField, InspectorName("每秒额外治疗"), Min(0)] private float healBonus = 3f;
+        [SerializeField, InspectorValue, Min(1), Tooltip("研究增募工兵后，允许同时在场的工兵总人数，包含开局工兵。")]
+        private int firstWorkerLimit = 2;
+        [SerializeField, InspectorValue, Min(1), Tooltip("研究工兵扩编后，允许同时在场的工兵总人数。")]
+        private int secondWorkerLimit = 3;
+        [SerializeField, InspectorValue, Min(0), Tooltip("研究高效采集后，工兵在每种资源的每趟基础数量上额外采集的单位数。")]
+        private int harvestBonus = 2;
+        [SerializeField, InspectorValue, Min(0), Tooltip("研究箭术精研后，每支我方箭矢增加的基础伤害，之后再计算主堡增幅。")]
+        private float arrowBonus = 2f;
+        [SerializeField, InspectorValue, Min(0), Tooltip("研究炸裂箭后，以箭矢命中位置为中心，对此半径内的其他敌兵造成溅射伤害。")]
+        private float splashRadius = 1.5f;
+        [SerializeField, InspectorValue, Range(0, 100), Tooltip("其他敌兵受到的伤害占箭矢直接伤害的比例。填 50 表示一半伤害。")]
+        private int splashPercent = 50;
+        [SerializeField, InspectorValue, Min(0), Tooltip("研究战地医术后，每名我方治疗兵每秒额外恢复的生命值。")]
+        private float healBonus = 3f;
 
         private readonly bool[] _researched = new bool[Count];
         private CastleProgression _castle;

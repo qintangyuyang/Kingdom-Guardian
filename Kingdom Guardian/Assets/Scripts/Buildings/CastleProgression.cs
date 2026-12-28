@@ -1,4 +1,5 @@
 using System;
+using KingdomGuardian.Core;
 using KingdomGuardian.Resources;
 using UnityEngine;
 
@@ -12,32 +13,50 @@ namespace KingdomGuardian.Buildings
     {
         public const int MaxLevel = 3;
 
-        [SerializeField, InspectorName("当前等级"), Range(0, MaxLevel)] private int currentLevel;
+        [SerializeField, InspectorValue, Range(0, MaxLevel), Tooltip("本局主堡的起始等级，范围为 0 到 3。升至 3 级开放科技树。")]
+        private int currentLevel;
 
         [Header("Lv.0（开局）")]
-        [SerializeField, InspectorName("攻击总加成（%）"), Min(0)] private int level0AttackBonus;
-        [SerializeField, InspectorName("总减伤（%）"), Range(0, 100)] private int level0DefenseBonus;
+        [SerializeField, InspectorValue, Min(0), Tooltip("主堡 0 级时我方士兵的攻击增幅。填 10 表示伤害提高 10%，各级独立生效。")]
+        private int level0AttackBonus;
+        [SerializeField, InspectorValue, Range(0, 100), Tooltip("主堡 0 级时我方士兵受到的伤害降低百分比。填 10 表示少受 10% 伤害，上限为 100%。")]
+        private int level0DefenseBonus;
 
         [Header("Lv.0 → Lv.1")]
-        [SerializeField, InspectorName("黄金"), Min(0)] private int level1GoldCost;
-        [SerializeField, InspectorName("木材"), Min(0)] private int level1WoodCost;
-        [SerializeField, InspectorName("羊肉"), Min(0)] private int level1SheepCost;
-        [SerializeField, InspectorName("攻击总加成（%）"), Min(0)] private int level1AttackBonus;
-        [SerializeField, InspectorName("总减伤（%）"), Range(0, 100)] private int level1DefenseBonus;
+        [SerializeField, InspectorValue, Min(0), Tooltip("主堡从 0 级升至 1 级所需的黄金。填 0 表示不消耗黄金。")]
+        private int level1GoldCost;
+        [SerializeField, InspectorValue, Min(0), Tooltip("主堡从 0 级升至 1 级所需的木材。填 0 表示不消耗木材。")]
+        private int level1WoodCost;
+        [SerializeField, InspectorValue, Min(0), Tooltip("主堡从 0 级升至 1 级所需的羊肉。填 0 表示不消耗羊肉。")]
+        private int level1SheepCost;
+        [SerializeField, InspectorValue, Min(0), Tooltip("主堡 1 级时我方士兵的攻击增幅。填 10 表示伤害提高 10%，各级独立生效。")]
+        private int level1AttackBonus;
+        [SerializeField, InspectorValue, Range(0, 100), Tooltip("主堡 1 级时我方士兵受到的伤害降低百分比。填 10 表示少受 10% 伤害，上限为 100%。")]
+        private int level1DefenseBonus;
 
         [Header("Lv.1 → Lv.2")]
-        [SerializeField, InspectorName("黄金"), Min(0)] private int level2GoldCost = 100;
-        [SerializeField, InspectorName("木材"), Min(0)] private int level2WoodCost = 150;
-        [SerializeField, InspectorName("羊肉"), Min(0)] private int level2SheepCost = 50;
-        [SerializeField, InspectorName("攻击总加成（%）"), Min(0)] private int level2AttackBonus = 2;
-        [SerializeField, InspectorName("总减伤（%）"), Range(0, 100)] private int level2DefenseBonus = 2;
+        [SerializeField, InspectorValue, Min(0), Tooltip("主堡从 1 级升至 2 级所需的黄金。填 0 表示不消耗黄金。")]
+        private int level2GoldCost = 100;
+        [SerializeField, InspectorValue, Min(0), Tooltip("主堡从 1 级升至 2 级所需的木材。填 0 表示不消耗木材。")]
+        private int level2WoodCost = 150;
+        [SerializeField, InspectorValue, Min(0), Tooltip("主堡从 1 级升至 2 级所需的羊肉。填 0 表示不消耗羊肉。")]
+        private int level2SheepCost = 50;
+        [SerializeField, InspectorValue, Min(0), Tooltip("主堡 2 级时我方士兵的攻击增幅。填 10 表示伤害提高 10%，各级独立生效。")]
+        private int level2AttackBonus = 2;
+        [SerializeField, InspectorValue, Range(0, 100), Tooltip("主堡 2 级时我方士兵受到的伤害降低百分比。填 10 表示少受 10% 伤害，上限为 100%。")]
+        private int level2DefenseBonus = 2;
 
         [Header("Lv.2 → Lv.3")]
-        [SerializeField, InspectorName("黄金"), Min(0)] private int level3GoldCost = 150;
-        [SerializeField, InspectorName("木材"), Min(0)] private int level3WoodCost = 250;
-        [SerializeField, InspectorName("羊肉"), Min(0)] private int level3SheepCost = 100;
-        [SerializeField, InspectorName("攻击总加成（%）"), Min(0)] private int level3AttackBonus = 5;
-        [SerializeField, InspectorName("总减伤（%）"), Range(0, 100)] private int level3DefenseBonus = 5;
+        [SerializeField, InspectorValue, Min(0), Tooltip("主堡从 2 级升至 3 级所需的黄金。填 0 表示不消耗黄金。")]
+        private int level3GoldCost = 150;
+        [SerializeField, InspectorValue, Min(0), Tooltip("主堡从 2 级升至 3 级所需的木材。填 0 表示不消耗木材。")]
+        private int level3WoodCost = 250;
+        [SerializeField, InspectorValue, Min(0), Tooltip("主堡从 2 级升至 3 级所需的羊肉。填 0 表示不消耗羊肉。")]
+        private int level3SheepCost = 100;
+        [SerializeField, InspectorValue, Min(0), Tooltip("主堡 3 级时我方士兵的攻击增幅。填 10 表示伤害提高 10%，各级独立生效。")]
+        private int level3AttackBonus = 5;
+        [SerializeField, InspectorValue, Range(0, 100), Tooltip("主堡 3 级时我方士兵受到的伤害降低百分比。填 10 表示少受 10% 伤害，上限为 100%。")]
+        private int level3DefenseBonus = 5;
 
         public static CastleProgression Instance { get; private set; }
 

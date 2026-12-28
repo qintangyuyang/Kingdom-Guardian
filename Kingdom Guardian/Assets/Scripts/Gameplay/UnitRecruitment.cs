@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using KingdomGuardian.Core;
 using KingdomGuardian.Navigation;
 using KingdomGuardian.Resources;
 using KingdomGuardian.Units;
@@ -10,6 +11,7 @@ namespace KingdomGuardian.Gameplay
     [Serializable]
     public struct RecruitIdleFrame
     {
+        [InspectorValue, Min(0f), Tooltip("从本次待机动画开始到切换为此帧的秒数。关键帧按时间从小到大排列。")]
         public float time;
         public Sprite sprite;
     }
@@ -17,17 +19,23 @@ namespace KingdomGuardian.Gameplay
     [Serializable]
     public sealed class RecruitOffer
     {
-        [InspectorName("兵种名称")] public string title;
-        [InspectorName("定位")] public string role;
-        [InspectorName("说明")] public string description;
-        [InspectorName("我方预制体")] public UnitActor prefab;
-        [InspectorName("黄金"), Min(0)] public int gold;
-        [InspectorName("木材"), Min(0)] public int wood;
-        [InspectorName("羊肉"), Min(0)] public int meat;
-        [InspectorName("待机时长"), Min(0.01f)] public float idleDuration;
-        [InspectorName("待机关键帧")] public RecruitIdleFrame[] idleFrames;
-        [InspectorName("展示尺寸"), Min(1)] public float displaySize;
-        [InspectorName("展示偏移")] public Vector2 displayOffset;
+        [Tooltip("招募界面显示的兵种名称。")] public string title;
+        [Tooltip("兵种列表中名称下方的简短定位。")] public string role;
+        [Tooltip("招募详情中显示的兵种说明。")] public string description;
+        [Tooltip("招募该兵种时生成的我方单位预制体。")] public UnitActor prefab;
+        [InspectorValue, Min(0), Tooltip("招募一名该兵种所需的黄金，批量招募时按人数计算。")]
+        public int gold;
+        [InspectorValue, Min(0), Tooltip("招募一名该兵种所需的木材，批量招募时按人数计算。")]
+        public int wood;
+        [InspectorValue, Min(0), Tooltip("招募一名该兵种所需的羊肉，批量招募时按人数计算。")]
+        public int meat;
+        [InspectorValue, Min(0.01f), Tooltip("招募详情预览中，待机动画完整播放一轮的秒数，暂停游戏时仍会播放。")]
+        public float idleDuration;
+        [Tooltip("招募预览使用的待机动画帧，按切换时间顺序排列。")] public RecruitIdleFrame[] idleFrames;
+        [InspectorValue, Min(1), Tooltip("招募预览中士兵图片的宽度和高度，单位为画布像素。只影响预览。")]
+        public float displaySize;
+        [InspectorValue, Tooltip("招募预览相对锚点的位置，单位为画布像素。X 向右为正，Y 向上为正。")]
+        public Vector2 displayOffset;
 
         public int AffordableCount(PlayerResourceInventory inventory)
         {
@@ -45,9 +53,9 @@ namespace KingdomGuardian.Gameplay
     [RequireComponent(typeof(TechnologyProgression), typeof(PlayerResourceInventory))]
     public sealed class UnitRecruitment : MonoBehaviour
     {
-        [SerializeField, InspectorName("招募入口")] private BoxCollider2D archery;
-        [SerializeField, InspectorName("我方士兵父物体")] private Transform playerSoldier;
-        [SerializeField, InspectorName("兵种与单人费用")] private RecruitOffer[] offers;
+        [SerializeField, Tooltip("玩家点击此建筑的碰撞框时打开招募面板。")] private BoxCollider2D archery;
+        [SerializeField, Tooltip("新招募的士兵归入该物体，统计在场人数时也从这里查找。")] private Transform playerSoldier;
+        [SerializeField, Tooltip("招募列表中的兵种、单人费用与待机预览设置。")] private RecruitOffer[] offers;
 
         private readonly List<Vector2> _places = new List<Vector2>();
         private readonly List<UnitActor> _soldiers = new List<UnitActor>();

@@ -7,7 +7,12 @@ namespace KingdomGuardian.Editor
     [CustomEditor(typeof(TechnologyProgression))]
     public sealed class TechnologyProgressionEditor : UnityEditor.Editor
     {
-        private static readonly string[] Branches = { "发展", "远程", "军备" };
+        private static readonly GUIContent[] Branches =
+        {
+            new GUIContent("发展", "发展路线"),
+            new GUIContent("远程", "远程路线"),
+            new GUIContent("军备", "军备路线")
+        };
 
         public override void OnInspectorGUI()
         {
@@ -23,17 +28,17 @@ namespace KingdomGuardian.Editor
                 }
                 var node = nodes.GetArrayElementAtIndex(i);
                 var title = node.FindPropertyRelative("title").stringValue;
-                var label = $"{i / 3 + 1}-{i % 3 + 1}   {title}";
-                EditorGUILayout.PropertyField(node, new GUIContent(label), true);
+                var label = $"{i / 3 + 1}-{i % 3 + 1}   {ObjectNames.NicifyVariableName(((TechnologyId)i).ToString())}";
+                EditorGUILayout.PropertyField(node, new GUIContent(label, $"游戏内科技名称为「{title}」。"), true);
 
                 var parent = node.FindPropertyRelative("prerequisite").intValue;
                 if (parent != (int)TechnologyId.Castle && (parent < 0 || parent >= i))
                 {
-                    EditorGUILayout.HelpBox("前置请选择主堡满级或编号更早的科技，避免循环依赖。", MessageType.Warning);
+                    EditorGUILayout.HelpBox("Choose Max Castle Level or an earlier technology as the prerequisite.", MessageType.Warning);
                 }
                 if (node.FindPropertyRelative("icon").objectReferenceValue == null)
                 {
-                    EditorGUILayout.HelpBox("请为该科技指定图标。", MessageType.Warning);
+                    EditorGUILayout.HelpBox("Assign an icon to this technology.", MessageType.Warning);
                 }
             }
             DrawPropertiesExcluding(serializedObject, "m_Script", "nodes");

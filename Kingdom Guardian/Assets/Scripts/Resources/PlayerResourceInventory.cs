@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using KingdomGuardian.Core;
 using UnityEngine;
 
 namespace KingdomGuardian.Resources
@@ -10,16 +11,32 @@ namespace KingdomGuardian.Resources
     [DisallowMultipleComponent]
     public sealed class PlayerResourceInventory : MonoBehaviour
     {
+        public const int DefaultHarvestAmount = 10;
+
         [Header("开局资源")]
-        [SerializeField, Min(0)] private int startingGold = 100;
-        [SerializeField, Min(0)] private int startingWood = 60;
-        [SerializeField, Min(0)] private int startingSheep = 30;
+        [SerializeField, InspectorValue, Min(0), Tooltip("新开一局时库存中的黄金数量。")]
+        private int startingGold = 100;
+        [SerializeField, InspectorValue, Min(0), Tooltip("新开一局时库存中的木材数量。")]
+        private int startingWood = 60;
+        [SerializeField, InspectorValue, Min(0), Tooltip("新开一局时库存中的羊肉数量。")]
+        private int startingSheep = 30;
+
+        [Header("工兵采集（每趟基础数量）")]
+        [SerializeField, InspectorValue, Min(1), Tooltip("每名工兵挖矿一趟可带回的黄金。高效采集额外增加产量，矿石不足时只取剩余量。")]
+        private int goldPerTrip = DefaultHarvestAmount;
+        [SerializeField, InspectorValue, Min(1), Tooltip("每名工兵砍树一趟可带回的木材。高效采集额外增加产量，木材不足时只取剩余量。")]
+        private int woodPerTrip = DefaultHarvestAmount;
+        [SerializeField, InspectorValue, Min(1), Tooltip("每名工兵采羊一趟可带回的羊肉。高效采集额外增加产量，羊的储量无限。")]
+        private int meatPerTrip = DefaultHarvestAmount;
 
         [Header("击杀奖励（首波每名敌兵）")]
-        [SerializeField, InspectorName("黄金"), Min(0)] private int killGold = 50;
-        [SerializeField, InspectorName("木材"), Min(0)] private int killWood = 40;
-        [SerializeField, InspectorName("羊肉"), Min(0)] private int killMeat = 20;
-        [SerializeField, InspectorName("每波增幅（%）"), Min(0f)]
+        [SerializeField, InspectorValue, Min(0), Tooltip("击杀一名首波敌兵立即获得的黄金。后续波次以此为基数。")]
+        private int killGold = 50;
+        [SerializeField, InspectorValue, Min(0), Tooltip("击杀一名首波敌兵立即获得的木材。后续波次以此为基数。")]
+        private int killWood = 40;
+        [SerializeField, InspectorValue, Min(0), Tooltip("击杀一名首波敌兵立即获得的羊肉。后续波次以此为基数。")]
+        private int killMeat = 20;
+        [SerializeField, InspectorValue, Min(0f)]
         [Tooltip("按敌兵所属波次，每波增加首波奖励的该百分比，累计后四舍五入。")]
         private float killRewardGrowthPercent = 5f;
 
@@ -58,6 +75,14 @@ namespace KingdomGuardian.Resources
             return _amounts.TryGetValue(type, out var amount) ? amount : 0;
         }
 
+        public int GetBaseHarvestAmount(ResourceType type) => type switch
+        {
+            ResourceType.Gold => goldPerTrip,
+            ResourceType.Wood => woodPerTrip,
+            ResourceType.Sheep => meatPerTrip,
+            _ => 0
+        };
+
         public void Add(ResourceType type, int amount)
         {
             if (amount <= 0)
@@ -65,7 +90,7 @@ namespace KingdomGuardian.Resources
                 return;
             }
 
-            SetAmount(type, GetAmount(type) + amount);
+            SetAmount(type, (int)Math.Min(int.MaxValue, (long)GetAmount(type) + amount));
         }
 
         public void GrantKillReward(int waveNumber = 1)
@@ -80,7 +105,7 @@ namespace KingdomGuardian.Resources
         {
             // 只对最终奖励取整，确保 52.5 按 53 入库。无限增援时避免库存溢出。
             var amount = Math.Round(baseAmount * percent / 100d, MidpointRounding.AwayFromZero);
-            Add(type, (int)Math.Min(amount, int.MaxValue - GetAmount(type)));
+            Add(type, (int)Math.Min(amount, int.MaxValue));
         }
 
         public bool TrySpend(ResourceType type, int amount)
@@ -175,6 +200,9 @@ namespace KingdomGuardian.Resources
             startingGold = Mathf.Max(0, startingGold);
             startingWood = Mathf.Max(0, startingWood);
             startingSheep = Mathf.Max(0, startingSheep);
+            goldPerTrip = Mathf.Max(1, goldPerTrip);
+            woodPerTrip = Mathf.Max(1, woodPerTrip);
+            meatPerTrip = Mathf.Max(1, meatPerTrip);
         }
     }
 }

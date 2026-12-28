@@ -10,7 +10,6 @@ namespace KingdomGuardian.Units
     public sealed class WorkerBehaviour : UnitBehaviourBase
     {
         [SerializeField, Min(0.1f)] private float gatherDuration = 3f;
-        [SerializeField, Min(1)] private int carryCapacity = 10;
         [SerializeField, Min(0f)] private float castleIdleDuration = 1f;
         [SerializeField, Min(0.1f), Tooltip("挖矿时希望与金矿中心保持的距离，大矿会就近选择可站的位置。")]
         private float miningDistance = 0.72f;
@@ -29,14 +28,16 @@ namespace KingdomGuardian.Units
         public ResourceType CargoType { get; private set; }
         public int CargoAmount { get; private set; }
         public float GatherDuration => gatherDuration;
-        public int CarryCapacity
+
+        public int GetHarvestAmount(ResourceType type)
         {
-            get
-            {
-                var owner = Actor != null ? Actor : GetComponent<UnitActor>();
-                var technology = TechnologyProgression.Instance;
-                return carryCapacity + (owner.Faction == UnitFaction.Player && technology != null ? technology.HarvestBonus : 0);
-            }
+            var owner = Actor != null ? Actor : GetComponent<UnitActor>();
+            if (owner.Faction != UnitFaction.Player) return PlayerResourceInventory.DefaultHarvestAmount;
+            var inventory = PlayerResourceInventory.Instance;
+            var amount = inventory != null ? inventory.GetBaseHarvestAmount(type) : PlayerResourceInventory.DefaultHarvestAmount;
+            var technology = TechnologyProgression.Instance;
+            var bonus = technology != null ? technology.HarvestBonus : 0;
+            return (int)Math.Min(int.MaxValue, (long)amount + bonus);
         }
 
         public override bool TryHandleTap(in WorldTap tap)
@@ -220,7 +221,7 @@ namespace KingdomGuardian.Units
             }
 
             CargoType = GatherTarget.Type;
-            CargoAmount = GatherTarget.Harvest(CarryCapacity);
+            CargoAmount = GatherTarget.Harvest(GetHarvestAmount(CargoType));
             ReleaseTarget();
             if (CargoAmount == 0)
             {

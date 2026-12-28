@@ -118,12 +118,7 @@ namespace KingdomGuardian.Units
 
         private static int TargetPriority(UnitActor unit)
         {
-            switch (unit.Type)
-            {
-                case UnitType.Pawn: return 2;
-                case UnitType.Monk: return 1;
-                default: return 0;
-            }
+            return unit.Type == UnitType.Monk ? 1 : 0;
         }
 
         private void TickCastle()
@@ -173,6 +168,7 @@ namespace KingdomGuardian.Units
         private bool CanAttack(UnitActor unit)
         {
             return unit != null && unit.isActiveAndEnabled && unit.Faction != Actor.Faction
+                && !(Actor.Faction == UnitFaction.Enemy && unit.Type == UnitType.Pawn)
                 && unit.IsAlive && !unit.IsSpawning;
         }
 

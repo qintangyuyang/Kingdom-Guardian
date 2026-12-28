@@ -28,6 +28,16 @@ namespace KingdomGuardian.Units
         public ResourceNode GatherTarget { get; private set; }
         public ResourceType CargoType { get; private set; }
         public int CargoAmount { get; private set; }
+        public float GatherDuration => gatherDuration;
+        public int CarryCapacity
+        {
+            get
+            {
+                var owner = Actor != null ? Actor : GetComponent<UnitActor>();
+                var technology = TechnologyProgression.Instance;
+                return carryCapacity + (owner.Faction == UnitFaction.Player && technology != null ? technology.HarvestBonus : 0);
+            }
+        }
 
         public override bool TryHandleTap(in WorldTap tap)
         {
@@ -210,9 +220,7 @@ namespace KingdomGuardian.Units
             }
 
             CargoType = GatherTarget.Type;
-            var technology = TechnologyProgression.Instance;
-            var extra = Actor.Faction == UnitFaction.Player && technology != null ? technology.HarvestBonus : 0;
-            CargoAmount = GatherTarget.Harvest(carryCapacity + extra);
+            CargoAmount = GatherTarget.Harvest(CarryCapacity);
             ReleaseTarget();
             if (CargoAmount == 0)
             {

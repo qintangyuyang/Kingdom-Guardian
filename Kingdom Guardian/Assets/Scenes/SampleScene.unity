@@ -3831,6 +3831,7 @@ GameObject:
   - component: {fileID: 942560272}
   - component: {fileID: 942560273}
   - component: {fileID: 942560274}
+  - component: {fileID: 942560275}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -3915,6 +3916,162 @@ MonoBehaviour:
   level3GoldCost: 150
   level3WoodCost: 250
   level3SheepCost: 100
+--- !u!114 &942560275
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 942560267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d871bcb198d443a85fe183f6c0d542b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  archery: {fileID: 1446891831}
+  playerSoldier: {fileID: 1367865605}
+  offers:
+  - title: "\u6218\u58EB"
+    role: "\u5251\u76FE\u8FD1\u6218"
+    description: "\u5B88\u5728\u524D\u6392\uFF0C\u6325\u5251\u8FCE\u51FB\u9760\u8FD1\u7684\u654C\u519B\u3002"
+    prefab: {fileID: 4219579188781346324, guid: a92d7338a6eae664fa8f3bbd56d3fcc2, type: 3}
+    gold: 60
+    wood: 20
+    meat: 30
+    idleDuration: 1.0166667
+    idleFrames:
+    - time: 0
+      sprite: {fileID: 1382648085, guid: 17f10b5b3f2322a49af388206869de58, type: 3}
+    - time: 0.15
+      sprite: {fileID: -481403450, guid: 17f10b5b3f2322a49af388206869de58, type: 3}
+    - time: 0.28333333
+      sprite: {fileID: -1459302602, guid: 17f10b5b3f2322a49af388206869de58, type: 3}
+    - time: 0.43333334
+      sprite: {fileID: 295132426, guid: 17f10b5b3f2322a49af388206869de58, type: 3}
+    - time: 0.56666666
+      sprite: {fileID: -858675964, guid: 17f10b5b3f2322a49af388206869de58, type: 3}
+    - time: 0.71666664
+      sprite: {fileID: -1780786328, guid: 17f10b5b3f2322a49af388206869de58, type: 3}
+    - time: 0.85
+      sprite: {fileID: -1657716787, guid: 17f10b5b3f2322a49af388206869de58, type: 3}
+    - time: 1
+      sprite: {fileID: 2129180713, guid: 17f10b5b3f2322a49af388206869de58, type: 3}
+    displaySize: 360
+    displayOffset: {x: -11.5, y: 186.8}
+  - title: "\u67AA\u5175"
+    role: "\u957F\u67AA\u7A81\u523A"
+    description: "\u957F\u67AA\u7A81\u523A\uFF0C\u653B\u51FB\u8DDD\u79BB\u6BD4\u6218\u58EB\u66F4\u8FDC\u3002"
+    prefab: {fileID: 2490507622418378870, guid: cc672529156730543a9d821abc0ad38e, type: 3}
+    gold: 80
+    wood: 40
+    meat: 30
+    idleDuration: 1.0166667
+    idleFrames:
+    - time: 0
+      sprite: {fileID: 1287276157, guid: 244e7eefb9120ac4ebac0af11b8db433, type: 3}
+    - time: 0.083333336
+      sprite: {fileID: -1260774240, guid: 244e7eefb9120ac4ebac0af11b8db433, type: 3}
+    - time: 0.18333334
+      sprite: {fileID: 1001475637, guid: 244e7eefb9120ac4ebac0af11b8db433, type: 3}
+    - time: 0.26666668
+      sprite: {fileID: -339522291, guid: 244e7eefb9120ac4ebac0af11b8db433, type: 3}
+    - time: 0.36666667
+      sprite: {fileID: -1367098641, guid: 244e7eefb9120ac4ebac0af11b8db433, type: 3}
+    - time: 0.45
+      sprite: {fileID: -599982865, guid: 244e7eefb9120ac4ebac0af11b8db433, type: 3}
+    - time: 0.55
+      sprite: {fileID: -559569942, guid: 244e7eefb9120ac4ebac0af11b8db433, type: 3}
+    - time: 0.6333333
+      sprite: {fileID: 839737109, guid: 244e7eefb9120ac4ebac0af11b8db433, type: 3}
+    - time: 0.73333335
+      sprite: {fileID: -921678652, guid: 244e7eefb9120ac4ebac0af11b8db433, type: 3}
+    - time: 0.81666666
+      sprite: {fileID: 960053631, guid: 244e7eefb9120ac4ebac0af11b8db433, type: 3}
+    - time: 0.9166667
+      sprite: {fileID: -1937197716, guid: 244e7eefb9120ac4ebac0af11b8db433, type: 3}
+    - time: 1
+      sprite: {fileID: -2081056246, guid: 244e7eefb9120ac4ebac0af11b8db433, type: 3}
+    displaySize: 392
+    displayOffset: {x: 14, y: 150}
+  - title: "\u5F13\u7BAD\u624B"
+    role: "\u8FDC\u7A0B\u5C04\u51FB"
+    description: "\u5728\u8FDC\u5904\u653E\u7BAD\uFF0C\u7BAD\u77E2\u4F1A\u8FFD\u8E2A\u76EE\u6807\u3002"
+    prefab: {fileID: 7815308413916857311, guid: 03ade0038354f9245abb891fd29f62fa, type: 3}
+    gold: 90
+    wood: 60
+    meat: 20
+    idleDuration: 1.0166667
+    idleFrames:
+    - time: 0
+      sprite: {fileID: 1811949332, guid: 293a7ab1adc28b340948e628bf6b1a84, type: 3}
+    - time: 0.16666667
+      sprite: {fileID: -1541486181, guid: 293a7ab1adc28b340948e628bf6b1a84, type: 3}
+    - time: 0.33333334
+      sprite: {fileID: 769468861, guid: 293a7ab1adc28b340948e628bf6b1a84, type: 3}
+    - time: 0.5
+      sprite: {fileID: 1479614999, guid: 293a7ab1adc28b340948e628bf6b1a84, type: 3}
+    - time: 0.6666667
+      sprite: {fileID: -1191609810, guid: 293a7ab1adc28b340948e628bf6b1a84, type: 3}
+    - time: 0.8333333
+      sprite: {fileID: -385587326, guid: 293a7ab1adc28b340948e628bf6b1a84, type: 3}
+    - time: 1
+      sprite: {fileID: 1811949332, guid: 293a7ab1adc28b340948e628bf6b1a84, type: 3}
+    displaySize: 360
+    displayOffset: {x: 3, y: 187}
+  - title: "\u6CBB\u7597\u5175"
+    role: "\u6218\u5730\u6CBB\u7597"
+    description: "\u4E3A\u53D7\u4F24\u7684\u53CB\u519B\u6301\u7EED\u6062\u590D\u751F\u547D\u3002"
+    prefab: {fileID: 3394608978741752324, guid: f9c7d1b0eb5aa2349aac0bced20e3114, type: 3}
+    gold: 120
+    wood: 40
+    meat: 50
+    idleDuration: 0.84999996
+    idleFrames:
+    - time: 0
+      sprite: {fileID: 1860784207, guid: aa02f970a4d28424fb25afecd168d16e, type: 3}
+    - time: 0.13333334
+      sprite: {fileID: 1380480579, guid: aa02f970a4d28424fb25afecd168d16e, type: 3}
+    - time: 0.28333333
+      sprite: {fileID: 405991553, guid: aa02f970a4d28424fb25afecd168d16e, type: 3}
+    - time: 0.41666666
+      sprite: {fileID: 729118367, guid: aa02f970a4d28424fb25afecd168d16e, type: 3}
+    - time: 0.55
+      sprite: {fileID: -1880930160, guid: aa02f970a4d28424fb25afecd168d16e, type: 3}
+    - time: 0.7
+      sprite: {fileID: -1276435850, guid: aa02f970a4d28424fb25afecd168d16e, type: 3}
+    - time: 0.8333333
+      sprite: {fileID: 1860784207, guid: aa02f970a4d28424fb25afecd168d16e, type: 3}
+    displaySize: 420
+    displayOffset: {x: 0, y: 199}
+  - title: "\u5DE5\u5175"
+    role: "\u8D44\u6E90\u91C7\u96C6"
+    description: "\u91C7\u96C6\u8D44\u6E90\uFF0C\u8FD0\u56DE\u4E3B\u5821\u540E\u7EE7\u7EED\u51FA\u53D1\u3002"
+    prefab: {fileID: 4768209539403709011, guid: e345d284837534f4680d238682b24979, type: 3}
+    gold: 50
+    wood: 20
+    meat: 40
+    idleDuration: 1.0166667
+    idleFrames:
+    - time: 0
+      sprite: {fileID: -1391996350, guid: 8e291cb17f1ca824c9addd83febc771c, type: 3}
+    - time: 0.13333334
+      sprite: {fileID: -1672468160, guid: 8e291cb17f1ca824c9addd83febc771c, type: 3}
+    - time: 0.25
+      sprite: {fileID: -1052629137, guid: 8e291cb17f1ca824c9addd83febc771c, type: 3}
+    - time: 0.36666667
+      sprite: {fileID: -1592293170, guid: 8e291cb17f1ca824c9addd83febc771c, type: 3}
+    - time: 0.5
+      sprite: {fileID: 396921250, guid: 8e291cb17f1ca824c9addd83febc771c, type: 3}
+    - time: 0.6333333
+      sprite: {fileID: -533925014, guid: 8e291cb17f1ca824c9addd83febc771c, type: 3}
+    - time: 0.75
+      sprite: {fileID: 314619757, guid: 8e291cb17f1ca824c9addd83febc771c, type: 3}
+    - time: 0.8666667
+      sprite: {fileID: 243920227, guid: 8e291cb17f1ca824c9addd83febc771c, type: 3}
+    - time: 1
+      sprite: {fileID: -1391996350, guid: 8e291cb17f1ca824c9addd83febc771c, type: 3}
+    displaySize: 412
+    displayOffset: {x: 10, y: 200}
 --- !u!114 &942560273
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -34599,6 +34756,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 48062d023f4e3b94e9a2b7864949292d, type: 3}
+--- !u!61 &1446891831 stripped
+BoxCollider2D:
+  m_CorrespondingSourceObject: {fileID: 5237482901846920047, guid: 48062d023f4e3b94e9a2b7864949292d, type: 3}
+  m_PrefabInstance: {fileID: 1446891829}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1446891830 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8724829604893768254, guid: 48062d023f4e3b94e9a2b7864949292d, type: 3}
@@ -43140,6 +43302,7 @@ MonoBehaviour:
   worldCamera: {fileID: 519420031}
   selection: {fileID: 2131150024}
   inputReader: {fileID: 2131150025}
+  recruitment: {fileID: 942560275}
   pickRadius: 0.35
   treePickPadding: 0.15
 --- !u!114 &2131150024

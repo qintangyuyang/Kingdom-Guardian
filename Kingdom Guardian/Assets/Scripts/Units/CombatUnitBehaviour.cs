@@ -32,6 +32,21 @@ namespace KingdomGuardian.Units
         private float _hitTime = -1f;
 
         public UnitActor AttackTarget { get; private set; }
+        public float AttackRange => attackRange;
+
+        // 预制体还没有执行 Initialize。招募预览与实际出手共用一套伤害计算。
+        public float AttackDamage
+        {
+            get
+            {
+                var owner = Actor != null ? Actor : GetComponent<UnitActor>();
+                if (owner.Faction != UnitFaction.Player) return attackDamage;
+                var tech = TechnologyProgression.Instance;
+                var bonus = owner.Type == UnitType.Archer && tech != null ? tech.ArrowBonus : 0f;
+                var castle = CastleProgression.Instance;
+                return (attackDamage + bonus) * (castle != null ? castle.AttackMultiplier : 1f);
+            }
+        }
 
         public override bool TryHandleTap(in WorldTap tap)
         {
@@ -313,17 +328,10 @@ namespace KingdomGuardian.Units
 
         private void Strike()
         {
-            var castle = CastleProgression.Instance;
-            var archery = Actor.Faction == UnitFaction.Player && Actor.Type == UnitType.Archer
-                ? TechnologyProgression.Instance : null;
-            var damage = attackDamage;
-            if (archery != null) damage += archery.ArrowBonus;
-            if (Actor.Faction == UnitFaction.Player && castle != null)
-            {
-                damage *= castle.AttackMultiplier;
-            }
+            var damage = AttackDamage;
             if (Actor.Type == UnitType.Archer)
             {
+                var archery = Actor.Faction == UnitFaction.Player ? TechnologyProgression.Instance : null;
                 ArrowProjectile.Launch(arrowSprite, transform.position, AttackTarget, damage, arrowSpeed,
                     archery != null ? archery.SplashRadius : 0f, archery != null ? archery.SplashRatio : 0f);
             }

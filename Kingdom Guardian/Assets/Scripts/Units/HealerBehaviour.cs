@@ -22,7 +22,8 @@ namespace KingdomGuardian.Units
             get
             {
                 var technology = TechnologyProgression.Instance;
-                return Actor != null && Actor.Faction == UnitFaction.Player && technology != null
+                var owner = Actor != null ? Actor : GetComponent<UnitActor>();
+                return owner.Faction == UnitFaction.Player && technology != null
                     ? healPerSecond + technology.HealBonus : healPerSecond;
             }
         }

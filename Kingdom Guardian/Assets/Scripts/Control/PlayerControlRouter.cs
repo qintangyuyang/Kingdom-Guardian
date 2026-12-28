@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using KingdomGuardian.Buildings;
+using KingdomGuardian.Gameplay;
 using KingdomGuardian.Resources;
 using KingdomGuardian.Units;
 using UnityEngine;
@@ -17,6 +18,7 @@ namespace KingdomGuardian.Control
         [SerializeField] private Camera worldCamera;
         [SerializeField] private UnitSelection selection;
         [SerializeField] private PlayerInputReader inputReader;
+        [SerializeField] private UnitRecruitment recruitment;
         [SerializeField, Min(0.05f)] private float pickRadius = 0.35f;
         [SerializeField, Min(0f), Tooltip("树木碰撞框外允许点击的额外距离。")]
         private float treePickPadding = 0.15f;
@@ -25,6 +27,7 @@ namespace KingdomGuardian.Control
 
         public UnitSelection Selection => selection;
         public float PickRadius => pickRadius;
+        public event System.Action<UnitRecruitment> RecruitRequested;
 
         public void Configure(Camera cameraToUse, UnitSelection selectionService, PlayerInputReader reader)
         {
@@ -74,8 +77,16 @@ namespace KingdomGuardian.Control
 
         public void ProcessWorldTap(Vector2 worldPoint)
         {
-            if (selection == null)
+            if (selection == null || Time.timeScale == 0f)
             {
+                return;
+            }
+
+            // 只响应建筑本身，避免扩大点击半径后误触门前的新兵。
+            if (recruitment != null && recruitment.ContainsEntrance(worldPoint))
+            {
+                selection.Clear();
+                RecruitRequested?.Invoke(recruitment);
                 return;
             }
 

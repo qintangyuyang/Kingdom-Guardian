@@ -1,5 +1,6 @@
 using KingdomGuardian.Buildings;
 using KingdomGuardian.Control;
+using KingdomGuardian.Gameplay;
 using KingdomGuardian.Resources;
 using TMPro;
 using UnityEngine;
@@ -32,6 +33,7 @@ namespace KingdomGuardian.UI
             new Color(0.45f, 0.45f, 0.45f, 0.75f);
 
         [SerializeField] private TechnologyPanelController technologyPanel;
+        [SerializeField] private RecruitPanelController recruitPanel;
 
         private const string CastleDescription =
             "主堡是王国的核心。升级后可为全部士兵提高攻击力与防御力，最高升至 3 级；后续增益由科技树提供。";
@@ -40,6 +42,7 @@ namespace KingdomGuardian.UI
         private CastleProgression _progression;
         private MainCastle _mainCastle;
         private UnitSelection _unitSelection;
+        private PlayerControlRouter _router;
 
         private void Start()
         {
@@ -47,6 +50,8 @@ namespace KingdomGuardian.UI
             _progression = CastleProgression.Instance ?? FindObjectOfType<CastleProgression>();
             _mainCastle = MainCastle.Instance ?? FindObjectOfType<MainCastle>();
             _unitSelection = FindObjectOfType<UnitSelection>();
+            _router = FindObjectOfType<PlayerControlRouter>();
+            if (_router != null) _router.RecruitRequested += OnRecruitRequested;
 
             if (_inventory != null)
             {
@@ -95,6 +100,7 @@ namespace KingdomGuardian.UI
 
         private void OnDestroy()
         {
+            if (_router != null) _router.RecruitRequested -= OnRecruitRequested;
             if (_inventory != null)
             {
                 _inventory.Changed -= OnResourceChanged;
@@ -119,6 +125,13 @@ namespace KingdomGuardian.UI
             {
                 technologyButton.onClick.RemoveListener(OnTechnologyClicked);
             }
+        }
+
+        private void OnRecruitRequested(UnitRecruitment recruitment)
+        {
+            if (recruitPanel == null) return;
+            ClosePanel();
+            recruitPanel.Open(recruitment);
         }
 
         private void OnMainCastleClicked(MainCastle castle)

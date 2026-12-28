@@ -268,7 +268,7 @@ namespace KingdomGuardian.UI
             var canUpgrade = !isMaxLevel && _progression.CanUpgrade(_inventory);
 
             SetButtonInteractable(upgradeButton, canUpgrade);
-            SetText(upgradeButtonText, isMaxLevel ? "已满级" : "升级");
+            SetText(upgradeButtonText, isMaxLevel ? "已满级" : $"升至{_progression.CurrentLevel + 1}级");
             SetButtonInteractable(technologyButton, isMaxLevel);
         }
 

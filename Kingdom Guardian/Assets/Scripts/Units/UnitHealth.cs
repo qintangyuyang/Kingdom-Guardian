@@ -66,7 +66,7 @@ namespace KingdomGuardian.Units
             var castle = CastleProgression.Instance;
             if (castle != null && TryGetComponent<UnitActor>(out var unit) && unit.Faction == UnitFaction.Player)
             {
-                amount *= 1f - castle.DefenseBonusPercent / 100f;
+                amount *= castle.DamageTakenMultiplier;
             }
 
             var previous = currentHealth;

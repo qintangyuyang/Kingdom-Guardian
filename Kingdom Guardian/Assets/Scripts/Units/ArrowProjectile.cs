@@ -7,17 +7,19 @@ namespace KingdomGuardian.Units
     public sealed class ArrowProjectile : MonoBehaviour
     {
         private UnitActor _target;
+        private UnitFaction _shooterFaction;
         private float _damage;
         private float _speed;
 
         private float _splashRadius;
         private float _splashDamage;
 
-        public static void Launch(Sprite sprite, Vector3 origin, UnitActor target, float damage, float speed,
+        public static void Launch(Sprite sprite, Vector3 origin, UnitActor target, UnitFaction shooterFaction, float damage, float speed,
             float splashRadius = 0f, float splashRatio = 0f)
         {
             var arrow = new GameObject("Arrow").AddComponent<ArrowProjectile>();
             arrow._target = target;
+            arrow._shooterFaction = shooterFaction;
             arrow._damage = damage;
             arrow._speed = speed;
             arrow._splashRadius = splashRadius;
@@ -46,7 +48,7 @@ namespace KingdomGuardian.Units
             var step = _speed * Time.deltaTime;
             if (delta.sqrMagnitude <= step * step)
             {
-                _target.Health.TakeDamage(_damage);
+                _target.ReceiveAttack(_damage, _shooterFaction);
                 if (_splashRadius > 0f && _splashDamage > 0f) Splash(destination);
                 Destroy(gameObject);
                 return;
@@ -67,7 +69,7 @@ namespace KingdomGuardian.Units
                     !unit.isActiveAndEnabled || unit.IsSpawning || !unit.IsAlive ||
                     (unit.Movement.Position - center).sqrMagnitude > _splashRadius * _splashRadius ||
                     !hitUnits.Add(unit)) continue;
-                unit.Health.TakeDamage(_splashDamage);
+                unit.ReceiveAttack(_splashDamage, _shooterFaction);
             }
         }
     }

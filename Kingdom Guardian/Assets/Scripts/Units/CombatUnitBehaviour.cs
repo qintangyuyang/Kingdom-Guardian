@@ -332,12 +332,12 @@ namespace KingdomGuardian.Units
             if (Actor.Type == UnitType.Archer)
             {
                 var archery = Actor.Faction == UnitFaction.Player ? TechnologyProgression.Instance : null;
-                ArrowProjectile.Launch(arrowSprite, transform.position, AttackTarget, damage, arrowSpeed,
+                ArrowProjectile.Launch(arrowSprite, transform.position, AttackTarget, Actor.Faction, damage, arrowSpeed,
                     archery != null ? archery.SplashRadius : 0f, archery != null ? archery.SplashRatio : 0f);
             }
             else
             {
-                AttackTarget.Health.TakeDamage(damage);
+                AttackTarget.ReceiveAttack(damage, Actor.Faction);
             }
         }
 

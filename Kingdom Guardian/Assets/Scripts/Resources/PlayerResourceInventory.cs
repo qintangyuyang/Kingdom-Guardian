@@ -15,6 +15,11 @@ namespace KingdomGuardian.Resources
         [SerializeField, Min(0)] private int startingWood = 60;
         [SerializeField, Min(0)] private int startingSheep = 30;
 
+        [Header("每击杀一名敌兵的奖励")]
+        [SerializeField, InspectorName("黄金"), Min(0)] private int killGold = 50;
+        [SerializeField, InspectorName("木材"), Min(0)] private int killWood = 40;
+        [SerializeField, InspectorName("羊肉"), Min(0)] private int killMeat = 20;
+
         private readonly Dictionary<ResourceType, int> _amounts = new Dictionary<ResourceType, int>();
 
         public static PlayerResourceInventory Instance { get; private set; }
@@ -58,6 +63,13 @@ namespace KingdomGuardian.Resources
             }
 
             SetAmount(type, GetAmount(type) + amount);
+        }
+
+        public void GrantKillReward()
+        {
+            Add(ResourceType.Gold, killGold);
+            Add(ResourceType.Wood, killWood);
+            Add(ResourceType.Sheep, killMeat);
         }
 
         public bool TrySpend(ResourceType type, int amount)

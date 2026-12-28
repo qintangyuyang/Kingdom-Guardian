@@ -1,3 +1,4 @@
+using KingdomGuardian.Resources;
 using UnityEngine;
 
 namespace KingdomGuardian.Units
@@ -104,6 +105,18 @@ namespace KingdomGuardian.Units
             if (IsAlive)
             {
                 SetUnitActive(true);
+            }
+        }
+
+        // 只结算本次攻击造成的击杀。直接调整血量或移除单位不会发奖。
+        internal void ReceiveAttack(float damage, UnitFaction attacker)
+        {
+            if (!IsAlive) return;
+            Health.TakeDamage(damage);
+            if (!Health.IsAlive && faction == UnitFaction.Enemy && attacker == UnitFaction.Player)
+            {
+                var inventory = PlayerResourceInventory.Instance;
+                if (inventory != null) inventory.GrantKillReward();
             }
         }
 

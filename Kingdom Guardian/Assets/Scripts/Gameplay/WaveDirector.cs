@@ -11,8 +11,7 @@ namespace KingdomGuardian.Gameplay
     }
 
     /// <summary>
-    /// 仅开局进入准备期，此后每次战斗倒计时结束立即增援。最后一波结束时停止计时，场上单位继续行动。
-    /// 由场景中配置的刷怪器处理战斗阶段的增援。
+    /// 仅开局进入准备期，此后每次战斗倒计时结束立即增援。实际波次持续递增，刷怪器负责复用最后一波配置。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class WaveDirector : MonoBehaviour
@@ -92,7 +91,7 @@ namespace KingdomGuardian.Gameplay
 
         private void EnterCombat()
         {
-            if (_waveSpawner != null && CurrentWave > _waveSpawner.WaveCount)
+            if (_waveSpawner != null && _waveSpawner.WaveCount == 0)
             {
                 FinishWaves();
                 return;
@@ -111,12 +110,6 @@ namespace KingdomGuardian.Gameplay
             var endedWave = CurrentWave;
             _waveSpawner?.ClearWave(endedWave);
             WaveEnded?.Invoke(endedWave);
-
-            if (_waveSpawner != null && endedWave >= _waveSpawner.WaveCount)
-            {
-                FinishWaves();
-                return;
-            }
 
             CurrentWave++;
             EnterCombat();

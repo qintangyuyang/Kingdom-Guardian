@@ -33,7 +33,7 @@ namespace KingdomGuardian.Editor
             var waves = serializedObject.FindProperty("waves");
             EditorGUILayout.Space();
             EditorGUILayout.LabelField($"波次编排  ·  共 {waves.arraySize} 波", EditorStyles.boldLabel);
-            EditorGUILayout.HelpBox("按从上到下的顺序出兵。同一波可以添加多组，生命值按每名敌兵计算。出生格不足时自动排队，最后一波结束后停止计时。", MessageType.Info);
+            EditorGUILayout.HelpBox("按从上到下的顺序出兵。同一波可以添加多组，生命值按每名敌兵计算。出生格不足时自动排队。配置用完后，每次增援都重复最后一波的阵容和生命值。", MessageType.Info);
             for (int i = 0; i < waves.arraySize; i++)
             {
                 using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))

@@ -35,14 +35,14 @@ namespace KingdomGuardian.Gameplay
 
         public void SpawnWave(int waveNumber)
         {
-            if (waveNumber < 1 || waveNumber > WaveCount) return;
+            if (waveNumber < 1 || WaveCount == 0) return;
             if (spawnArea == null)
             {
                 Debug.LogWarning("未配置敌方出生区域。", this);
                 return;
             }
 
-            var groups = waves[waveNumber - 1]?.groups;
+            var groups = waves[Mathf.Min(waveNumber, WaveCount) - 1]?.groups;
             if (groups == null) return;
             foreach (var group in groups)
             {

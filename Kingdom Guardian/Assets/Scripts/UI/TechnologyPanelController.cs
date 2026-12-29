@@ -60,6 +60,7 @@ namespace KingdomGuardian.UI
             }
             closeButton.onClick.AddListener(Close);
             researchButton.onClick.AddListener(Research);
+            DisabledButtonHint.Bind(researchButton, ResearchHint);
         }
 
         public bool Open(Action returnToCastle)
@@ -106,7 +107,21 @@ namespace KingdomGuardian.UI
 
         private void Research()
         {
-            if (_isOpen && !_progress.TryResearch(_selected)) Refresh();
+            if (!_isOpen) return;
+            if (_progress.TryResearch(_selected))
+            {
+                ToastPanel.Show($"已研究「{_progress.Get(_selected).title}」");
+                return;
+            }
+            Refresh();
+            ToastPanel.Show(ResearchHint());
+        }
+
+        private string ResearchHint()
+        {
+            if (_progress.IsResearched(_selected)) return "该科技已研究";
+            if (!_progress.MeetsPrerequisite(_selected)) return $"需先研究「{prerequisite.text}」";
+            return "资源不足";
         }
 
         private void OnResourceChanged(ResourceType type, int amount) => RefreshDetails();

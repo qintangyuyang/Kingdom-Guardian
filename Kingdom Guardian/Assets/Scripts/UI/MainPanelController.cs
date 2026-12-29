@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace KingdomGuardian.UI
 {
     /// <summary>
-    /// MainPanel 的运行时显示控制器：只读取库存、波次、选中单位和单位行为，不修改玩法数值。
+    /// 主界面显示库存、波次与选中单位，并处理快进操作。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class MainPanelController : MonoBehaviour
@@ -111,6 +111,9 @@ namespace KingdomGuardian.UI
 
         private void Update()
         {
+#if UNITY_EDITOR
+            if (Input.GetKeyDown(KeyCode.T)) ToggleSpeed();
+#endif
             if (_waveDirector != null)
             {
                 RefreshWaveDisplay(false);
@@ -122,6 +125,15 @@ namespace KingdomGuardian.UI
             }
 
             UpdateRandomTip();
+        }
+
+        public void ToggleSpeed()
+        {
+            // 暂停期间由打开的面板负责恢复速度。
+            if (Time.timeScale <= 0f) return;
+            var fast = Time.timeScale != 2f;
+            Time.timeScale = fast ? 2f : 1f;
+            ToastPanel.Show(fast ? "快进2倍" : "恢复正常速度");
         }
 
         private void OnResourceChanged(ResourceType type, int amount)

@@ -73,10 +73,12 @@ namespace KingdomGuardian.UI
             if (upgradeButton != null)
             {
                 upgradeButton.onClick.AddListener(OnUpgradeClicked);
+                DisabledButtonHint.Bind(upgradeButton, UpgradeHint);
             }
             if (technologyButton != null)
             {
                 technologyButton.onClick.AddListener(OnTechnologyClicked);
+                DisabledButtonHint.Bind(technologyButton, () => $"主堡升至{CastleProgression.MaxLevel}级后开放科技树");
             }
 
             if (_inventory == null)
@@ -187,7 +189,13 @@ namespace KingdomGuardian.UI
                 return;
             }
 
-            _progression.TryUpgrade(_inventory);
+            ToastPanel.Show(_progression.TryUpgrade(_inventory)
+                ? $"主堡已升至{_progression.CurrentLevel}级" : UpgradeHint());
+        }
+
+        private string UpgradeHint()
+        {
+            return _progression != null && _progression.IsMaxLevel ? "主堡已满级" : "资源不足";
         }
 
         private void OnTechnologyClicked()

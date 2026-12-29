@@ -27,7 +27,11 @@ namespace KingdomGuardian.UI
             BindSwitch(hitFlash);
             BindSwitch(damageNumbers);
             closeButton.onClick.AddListener(Close);
-            defaultButton.onClick.AddListener(() => Display(GameSettings.Defaults));
+            defaultButton.onClick.AddListener(() =>
+            {
+                Display(GameSettings.Defaults);
+                ToastPanel.Show("已恢复默认，保存后生效");
+            });
             saveButton.onClick.AddListener(Save);
         }
 
@@ -82,6 +86,7 @@ namespace KingdomGuardian.UI
             new GameSettings(Mathf.RoundToInt(musicVolume.value), Mathf.RoundToInt(soundVolume.value),
                 hitFlash.isOn, damageNumbers.isOn).Save();
             Close();
+            ToastPanel.Show("设置已保存");
         }
 
         private void Close() => gameObject.SetActive(false);

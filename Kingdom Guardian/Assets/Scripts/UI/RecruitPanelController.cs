@@ -58,6 +58,9 @@ namespace KingdomGuardian.UI
             reduce.onClick.AddListener(() => ChangeAmount(-1));
             add.onClick.AddListener(() => ChangeAmount(1));
             confirm.onClick.AddListener(Recruit);
+            DisabledButtonHint.Bind(confirm, RecruitmentHint);
+            DisabledButtonHint.Bind(reduce, () => "至少招募1名士兵");
+            DisabledButtonHint.Bind(add, QuantityLimitHint);
         }
 
         public void Open(UnitRecruitment service)
@@ -221,6 +224,21 @@ namespace KingdomGuardian.UI
             ShowPrice();
         }
 
+        private string RecruitmentHint()
+        {
+            return GetHint(_service.Offers[_selected].prefab.Type) ?? RecruitRow.StatusText(_status);
+        }
+
+        private string QuantityLimitHint()
+        {
+            if (_status != RecruitStatus.Available) return RecruitmentHint();
+            var offer = _service.Offers[_selected];
+            if (offer.prefab.Type == UnitType.Pawn &&
+                _service.Count(UnitType.Pawn) + _amount >= _service.Technology.WorkerLimit)
+                return "工兵已达上限";
+            return _amount >= offer.AffordableCount(_service.Inventory) ? "资源不足" : "门前空位不足";
+        }
+
         private void ShowPrice()
         {
             var offer = _service.Offers[_selected];
@@ -242,16 +260,26 @@ namespace KingdomGuardian.UI
         private void Recruit()
         {
             if (!_open || _purchasing) return;
+            var count = _amount;
+            var offer = _service.Offers[_selected];
             _purchasing = true;
+            bool success;
             try
             {
-                if (_service.TryRecruit(_selected, _amount)) _amount = 1;
+                success = _service.TryRecruit(_selected, count);
+                if (success) _amount = 1;
             }
             finally
             {
                 _purchasing = false;
             }
             Refresh();
+            if (success)
+                ToastPanel.Show($"已招募{count}名{offer.title}");
+            else if (_status != RecruitStatus.Available)
+                ToastPanel.Show(RecruitmentHint());
+            else
+                ToastPanel.Show(count > offer.AffordableCount(_service.Inventory) ? "资源不足" : "可招募数量已变化");
         }
     }
 }

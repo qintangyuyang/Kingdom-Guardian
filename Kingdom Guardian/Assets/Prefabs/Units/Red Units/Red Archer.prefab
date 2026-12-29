@@ -17,7 +17,7 @@ GameObject:
   - component: {fileID: 2980816814824745171}
   - component: {fileID: 5588437653567937124}
   - component: {fileID: 2316546216491489061}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Red Archer
   m_TagString: Untagged
   m_Icon: {fileID: 0}

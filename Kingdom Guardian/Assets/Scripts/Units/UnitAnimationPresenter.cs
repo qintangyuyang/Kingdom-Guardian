@@ -1,3 +1,4 @@
+using KingdomGuardian.Core;
 using KingdomGuardian.Resources;
 using UnityEngine;
 
@@ -62,7 +63,7 @@ namespace KingdomGuardian.Units
 
         public void PlayHitFlash()
         {
-            if (!isActiveAndEnabled || !_actor.IsAlive || _actor.IsSpawning ||
+            if (!GameSettings.Current.HitFlash || !isActiveAndEnabled || !_actor.IsAlive || _actor.IsSpawning ||
                 _spriteRenderer == null || !_spriteRenderer.enabled) return;
 
             // 连续命中只重置计时，避免把半透明的颜色当作原色。
@@ -74,7 +75,7 @@ namespace KingdomGuardian.Units
         private void UpdateHitFlash()
         {
             var elapsed = Time.time - _hitFlashStart;
-            if (elapsed >= 3f * hitFlashInterval)
+            if (!GameSettings.Current.HitFlash || elapsed >= 3f * hitFlashInterval)
             {
                 EndHitFlash();
                 return;

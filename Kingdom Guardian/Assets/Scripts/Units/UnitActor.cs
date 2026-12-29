@@ -11,6 +11,12 @@ namespace KingdomGuardian.Units
     [RequireComponent(typeof(UnitHealth), typeof(UnitMovement), typeof(UnitAnimationPresenter))]
     public sealed class UnitActor : MonoBehaviour
     {
+        /// <summary>敌兵受到攻击时的命中位置和实际扣血量，包含致命一击。</summary>
+        public static event System.Action<Vector3, float> EnemyDamaged;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetEvents() => EnemyDamaged = null;
+
         [SerializeField] private UnitType unitType = UnitType.Warrior;
         [SerializeField] private UnitFaction faction = UnitFaction.Player;
         [SerializeField, Tooltip("选中该单位时在主面板显示的头像。")] private Sprite portrait;
@@ -120,12 +126,14 @@ namespace KingdomGuardian.Units
         internal void ReceiveAttack(float damage, UnitFaction attacker)
         {
             if (!IsAlive) return;
-            Health.TakeDamage(damage);
-            if (!Health.IsAlive && faction == UnitFaction.Enemy && attacker == UnitFaction.Player)
+            var lostHealth = Health.TakeDamage(damage);
+            if (faction != UnitFaction.Enemy || lostHealth <= 0f) return;
+            if (!Health.IsAlive && attacker == UnitFaction.Player)
             {
                 var inventory = PlayerResourceInventory.Instance;
                 if (inventory != null) inventory.GrantKillReward(_spawnWave);
             }
+            EnemyDamaged?.Invoke(transform.position, lostHealth);
         }
 
         private void OnDied(UnitHealth health)

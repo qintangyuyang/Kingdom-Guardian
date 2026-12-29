@@ -40,7 +40,6 @@ namespace KingdomGuardian.UI
         private TechnologyId _selected;
         private TechnologyIcon _detailIcon;
         private Action _returnToCastle;
-        private float _previousTimeScale;
         private bool _isOpen;
 
         private void Awake()
@@ -70,9 +69,8 @@ namespace KingdomGuardian.UI
             _progress = progress;
             _returnToCastle = returnToCastle;
             gameObject.SetActive(true);
-            _previousTimeScale = Time.timeScale;
             _isOpen = true;
-            Time.timeScale = 0f;
+            GamePause.Pause(this);
             _progress.Inventory.Changed += OnResourceChanged;
             _progress.Changed += Refresh;
             Refresh();
@@ -83,7 +81,7 @@ namespace KingdomGuardian.UI
         {
             if (!_isOpen) return;
             _isOpen = false;
-            Time.timeScale = _previousTimeScale;
+            GamePause.Resume(this);
             if (_progress != null)
             {
                 _progress.Changed -= Refresh;

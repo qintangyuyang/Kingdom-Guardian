@@ -30,7 +30,7 @@ namespace KingdomGuardian.UI
         private RecruitRow[] _rows;
         private int _selected, _amount, _maximum;
         private RecruitStatus _status;
-        private float _previousSpeed, _idleStart;
+        private float _idleStart;
         private Vector2 _labelPosition, _labelSize;
         private bool _open, _purchasing;
 
@@ -70,9 +70,8 @@ namespace KingdomGuardian.UI
 
             _service = service;
             gameObject.SetActive(true);
-            _previousSpeed = Time.timeScale;
             _open = true;
-            Time.timeScale = 0f;
+            GamePause.Pause(this);
             _service.Inventory.Changed += OnResourceChanged;
             _service.Technology.Changed += Refresh;
             roster.StopMovement();
@@ -84,7 +83,7 @@ namespace KingdomGuardian.UI
         {
             if (!_open) return;
             _open = false;
-            Time.timeScale = _previousSpeed;
+            GamePause.Resume(this);
             if (_service != null)
             {
                 if (_service.Inventory != null) _service.Inventory.Changed -= OnResourceChanged;

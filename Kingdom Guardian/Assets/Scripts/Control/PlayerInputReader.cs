@@ -60,6 +60,14 @@ namespace KingdomGuardian.Control
 
         private void Update()
         {
+            // 暂停时只保留 UI 输入，清除未结束的地图手势，避免继续游戏时误点或拖动。
+            if (Time.timeScale == 0f)
+            {
+                _mouseTracker.Cancel();
+                _touchTracker.Cancel();
+                return;
+            }
+
             if (Input.touchCount > 0)
             {
                 // 鼠标在编辑器里模拟触摸时只保留触摸通道，避免同一指针被处理两次。

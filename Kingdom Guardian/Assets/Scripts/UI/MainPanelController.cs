@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace KingdomGuardian.UI
 {
     /// <summary>
-    /// 主界面显示库存、波次与选中单位，并处理快进操作。
+    /// 主界面显示库存、波次与选中单位，并处理暂停和快进操作。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class MainPanelController : MonoBehaviour
@@ -24,6 +24,9 @@ namespace KingdomGuardian.UI
         [SerializeField] private TMP_Text phaseDetailText;
         [SerializeField] private TMP_Text timeText;
         [SerializeField] private TMP_Text waveNumberText;
+
+        [Header("暂停按钮")]
+        [SerializeField] private TMP_Text pauseText;
 
         [Header("左下提示")]
         [SerializeField] private TMP_Text objectiveTitleText;
@@ -101,6 +104,12 @@ namespace KingdomGuardian.UI
             RefreshSelection(true);
         }
 
+        private void OnDisable()
+        {
+            GamePause.Resume(this);
+            SetText(pauseText, "暂停");
+        }
+
         private void OnDestroy()
         {
             if (_inventory != null)
@@ -127,9 +136,27 @@ namespace KingdomGuardian.UI
             UpdateRandomTip();
         }
 
+        public void TogglePause()
+        {
+            if (!isActiveAndEnabled) return;
+
+            if (Time.timeScale > 0f)
+            {
+                GamePause.Pause(this);
+                SetText(pauseText, "继续");
+                ToastPanel.Show("游戏已暂停");
+            }
+            else if (GamePause.IsOnlyOwner(this))
+            {
+                GamePause.Resume(this);
+                SetText(pauseText, "暂停");
+                ToastPanel.Show(Time.timeScale == 2f ? "已恢复2倍速" : "已继续游戏");
+            }
+        }
+
         public void ToggleSpeed()
         {
-            // 暂停期间由打开的面板负责恢复速度。
+            // 快进按钮和编辑器快捷键都不能解除暂停。
             if (Time.timeScale <= 0f) return;
             var fast = Time.timeScale != 2f;
             Time.timeScale = fast ? 2f : 1f;

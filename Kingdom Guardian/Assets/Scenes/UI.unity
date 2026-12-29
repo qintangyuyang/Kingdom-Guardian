@@ -8170,7 +8170,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 531787528}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1344223067}
+        m_TargetAssemblyTypeName: KingdomGuardian.UI.MainPanelController, Assembly-CSharp
+        m_MethodName: TogglePause
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: ""
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &531787528
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18659,7 +18671,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 59, y: 35.219513}
-  m_SizeDelta: {x: 422.4742, y: 213.2724}
+  m_SizeDelta: {x: 422.4742, y: 283.1401}
   m_Pivot: {x: 0, y: 0}
 --- !u!114 &1204282109
 MonoBehaviour:
@@ -18681,8 +18693,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 8966929457876683781, guid: 22ebfb047b21a7243a2615039f3efd32, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 22619f0f262a477786e1fcad8e0913c0, type: 3}
+  m_Type: 2
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -21800,6 +21812,7 @@ MonoBehaviour:
   phaseDetailText: {fileID: 1369279365}
   timeText: {fileID: 181708407}
   waveNumberText: {fileID: 1008596597}
+  pauseText: {fileID: 1867165676}
   objectiveTitleText: {fileID: 450260746}
   tipText: {fileID: 1565687094}
   tipRefreshInterval: 6

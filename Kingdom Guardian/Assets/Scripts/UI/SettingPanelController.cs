@@ -18,8 +18,6 @@ namespace KingdomGuardian.UI
         [Header("按钮")]
         [SerializeField] private Button closeButton, defaultButton, saveButton;
 
-        private float _previousSpeed;
-
         private void Awake()
         {
             BindVolume(musicVolume, musicPercent);
@@ -37,14 +35,13 @@ namespace KingdomGuardian.UI
 
         private void OnEnable()
         {
-            _previousSpeed = Time.timeScale;
-            Time.timeScale = 0f;
+            GamePause.Pause(this);
             Display(GameSettings.Current);
         }
 
         private void OnDisable()
         {
-            Time.timeScale = _previousSpeed;
+            GamePause.Resume(this);
         }
 
         private void Update()

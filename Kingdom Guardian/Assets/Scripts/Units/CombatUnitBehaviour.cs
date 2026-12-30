@@ -23,6 +23,7 @@ namespace KingdomGuardian.Units
         private readonly List<UnitActor> _candidates = new List<UnitActor>();
         private Vector2? _interruptedDestination;
         private Vector2 _guardPoint;
+        private Vector2 _returnPoint;
         private Vector2 _lastTargetPosition;
         private bool _manual;
         private bool _secondSwing;
@@ -88,7 +89,8 @@ namespace KingdomGuardian.Units
 
             if (State == UnitState.Idle)
             {
-                TryAcquireTarget();
+                // 只在从待机开始接战时记住原位，后续转火只更新警戒圈。
+                if (TryAcquireTarget()) _returnPoint = _guardPoint;
                 return;
             }
 
@@ -358,21 +360,22 @@ namespace KingdomGuardian.Units
 
         private void EndAttack()
         {
-            if (_interruptedDestination is Vector2 destination)
+            // 击杀后从当前位置立即选敌。目标只是跑出警戒圈时，驻守士兵仍按原规则回位。
+            if (!_manual && (_interruptedDestination.HasValue || AttackTarget == null || !AttackTarget.IsAlive))
             {
-                // 沿途战斗结束后先检查附近的其他敌兵，避免两次攻击之间折返。
                 AttackTarget = null;
                 _nextScan = 0f;
                 if (TryAcquireTarget()) return;
-
-                _interruptedDestination = null;
-                MoveTo(destination, UnitState.Moving);
-                return;
             }
 
-            if (!_manual && Vector2.Distance(Actor.Movement.Position, _guardPoint) > Actor.Movement.ArriveDistance)
+            if (_interruptedDestination is Vector2 destination)
             {
-                MoveTo(_guardPoint, UnitState.ReturningToGuard);
+                _interruptedDestination = null;
+                MoveTo(destination, UnitState.Moving);
+            }
+            else if (!_manual && Vector2.Distance(Actor.Movement.Position, _returnPoint) > Actor.Movement.ArriveDistance)
+            {
+                MoveTo(_returnPoint, UnitState.ReturningToGuard);
             }
             else
             {

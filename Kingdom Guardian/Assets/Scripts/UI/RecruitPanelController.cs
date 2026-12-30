@@ -172,7 +172,7 @@ namespace KingdomGuardian.UI
             {
                 powerLabel.text = "每秒治疗";
                 power.text = healer.HealPerSecond.ToString("0.##");
-                rangeLabel.text = "距离";
+                rangeLabel.text = "半径";
                 range.text = $"{healer.HealRange:0.##} 格";
             }
             else if (unit.TryGetComponent<WorkerBehaviour>(out var worker))

@@ -322,9 +322,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a3b09fa44352a547b97946ab4ee3941, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  healRange: 1.1
-  healStopDistance: 0.9
-  healPerSecond: 10
   targetMoveRepathThreshold: 0.05
 --- !u!1 &4542426278277112321
 GameObject:

@@ -1,80 +1,63 @@
+using System.Collections.Generic;
 using KingdomGuardian.Gameplay;
 using UnityEngine;
 
 namespace KingdomGuardian.Units
 {
-    /// <summary>治疗兵：移动到被点击区域内最近的可治疗友军身边并治疗。</summary>
+    /// <summary>原地自动治疗一名受伤友军。只有玩家指定目标时才会主动走近。</summary>
     public sealed class HealerBehaviour : UnitBehaviourBase
     {
-        [SerializeField, Min(0.1f)] private float healRange = 1.1f;
-        [SerializeField, Min(0.1f)] private float healStopDistance = 0.9f;
-        [SerializeField, Min(0.01f)] private float healPerSecond = 10f;
         [SerializeField, Min(0f)] private float targetMoveRepathThreshold = 0.05f;
 
-        private UnitActor _healTarget;
+        private readonly List<Collider2D> _hits = new List<Collider2D>();
         private Vector2 _approachTargetPosition;
+        private float _nextScan;
 
-        public UnitActor HealTarget => _healTarget;
-        public float HealRange => healRange;
-        public float HealStopDistance => healStopDistance;
+        public UnitActor HealTarget { get; private set; }
+
+        // 招募界面在预制体上读取数值，与场上的治疗兵共用同一套配置。
+        public float HealRange => HealingSettings.Instance != null
+            ? HealingSettings.Instance.HealRange : HealingSettings.DefaultRange;
         public float HealPerSecond
         {
             get
             {
+                var settings = HealingSettings.Instance;
+                var amount = settings != null ? settings.HealPerSecond : HealingSettings.DefaultHealPerSecond;
                 var technology = TechnologyProgression.Instance;
                 var owner = Actor != null ? Actor : GetComponent<UnitActor>();
                 return owner.Faction == UnitFaction.Player && technology != null
-                    ? healPerSecond + technology.HealBonus : healPerSecond;
+                    ? amount + technology.HealBonus : amount;
             }
-        }
-
-        private void OnValidate()
-        {
-            healStopDistance = Mathf.Max(0.1f, healStopDistance);
-            healRange = Mathf.Max(healStopDistance, healRange);
-            healPerSecond = Mathf.Max(0.01f, healPerSecond);
-            targetMoveRepathThreshold = Mathf.Max(0f, targetMoveRepathThreshold);
-        }
-
-        public override void Initialize(UnitActor actor)
-        {
-            base.Initialize(actor);
-            Actor.Presenter.ShowIdle();
         }
 
         public override bool TryHandleTap(in WorldTap tap)
         {
+            if (Actor.Faction != UnitFaction.Player) return false;
             UnitActor bestTarget = null;
             var bestDistance = float.PositiveInfinity;
-            for (var i = 0; i < tap.Units.Count; i++)
+            foreach (var candidate in tap.Units)
             {
-                var candidate = tap.Units[i];
-                if (!IsPotentialTarget(candidate))
-                {
-                    continue;
-                }
-
-                var delta = (Vector2)candidate.transform.position - tap.WorldPoint;
-                var distance = delta.sqrMagnitude;
-                if (distance < bestDistance)
-                {
-                    bestDistance = distance;
-                    bestTarget = candidate;
-                }
+                if (!CanHeal(candidate)) continue;
+                var distance = (candidate.Movement.Position - tap.WorldPoint).sqrMagnitude;
+                if (distance >= bestDistance) continue;
+                bestTarget = candidate;
+                bestDistance = distance;
             }
 
-            if (bestTarget == null)
-            {
-                return false;
-            }
+            if (bestTarget == null) return false;
+            if (bestTarget == HealTarget) return true;
 
-            BeginHealOrder(bestTarget);
+            ReleaseTarget();
+            HealTarget = bestTarget;
+            if (InRange(HealTarget)) EnterHealing();
+            else ApproachTarget();
             return true;
         }
 
         public override void HandleDefaultTap(in WorldTap tap)
         {
-            _healTarget = null;
+            ReleaseTarget();
             if (Actor.Movement.MoveTo(tap.WorldPoint) && Actor.Movement.IsMoving)
             {
                 SetState(UnitState.Moving);
@@ -82,161 +65,146 @@ namespace KingdomGuardian.Units
             }
             else
             {
-                SetState(UnitState.Idle);
-                Actor.Presenter.ShowIdle();
+                EnterIdle();
             }
         }
 
         public override void Tick(float deltaTime)
         {
-            switch (State)
+            if (Actor.Faction != UnitFaction.Player) return;
+
+            if (State == UnitState.Moving)
             {
-                case UnitState.Moving:
-                    if (!Actor.Movement.IsMoving)
-                    {
-                        SetState(UnitState.Idle);
-                        Actor.Presenter.ShowIdle();
-                    }
-                    break;
-
-                case UnitState.ApproachingHealTarget:
-                    TickApproach();
-                    break;
-
-                case UnitState.Healing:
-                    TickHealing(deltaTime);
-                    break;
+                if (Actor.Movement.IsMoving) return;
+                EnterIdle();
             }
+
+            if (State == UnitState.ApproachingHealTarget) TickApproach();
+            if (State == UnitState.Healing && (!CanHeal(HealTarget) || !InRange(HealTarget)))
+            {
+                // 开始治疗后即使是手动指定的目标，离开范围也不追赶。
+                EnterIdle();
+            }
+
+            if (State == UnitState.Idle) TryAutoHeal();
+            if (State != UnitState.Healing) return;
+
+            Actor.Movement.FaceTowards(HealTarget.Movement.Position);
+            HealTarget.Health.Heal(HealPerSecond * deltaTime);
+            if (HealTarget.Health.IsFull) EnterIdle();
         }
 
-        private bool IsPotentialTarget(UnitActor candidate)
+        private bool CanHeal(UnitActor candidate)
         {
-            return candidate != null
-                && candidate != Actor
-                && candidate.Faction == Actor.Faction
-                && candidate.IsAlive
-                && !candidate.IsSpawning
-                && candidate.Health != null
-                && !candidate.Health.IsFull;
+            return candidate != null && candidate != Actor && candidate.isActiveAndEnabled
+                && candidate.Faction == Actor.Faction && candidate.IsAlive && !candidate.IsSpawning
+                && !candidate.Health.IsFull
+                && (candidate.ActiveHealer == null || candidate.ActiveHealer == this);
         }
 
-        private void BeginHealOrder(UnitActor target)
+        private bool InRange(UnitActor target)
         {
-            _healTarget = target;
-            if (DistanceToTarget() <= healRange)
+            var range = HealRange;
+            return (target.Movement.Position - Actor.Movement.Position).sqrMagnitude <= range * range;
+        }
+
+        private void TryAutoHeal()
+        {
+            if (Time.time < _nextScan) return;
+            _nextScan = Time.time + 0.1f;
+
+            // 碰撞体位于脚部，先扩大半格搜索，再按单位中心精确判断治疗半径。
+            var center = Actor.Movement.Position;
+            var range = HealRange;
+            Physics2D.OverlapCircle(center, range + 0.5f, new ContactFilter2D(), _hits);
+            UnitActor best = null;
+            var lowestRatio = float.PositiveInfinity;
+            var nearest = float.PositiveInfinity;
+            foreach (var hit in _hits)
             {
-                EnterHealing();
+                if (!hit.TryGetComponent<UnitActor>(out var candidate) || !CanHeal(candidate)) continue;
+                var distance = (candidate.Movement.Position - center).sqrMagnitude;
+                if (distance > range * range) continue;
+                var ratio = candidate.Health.CurrentHealth / candidate.Health.MaxHealth;
+                if (ratio > lowestRatio || (ratio == lowestRatio && distance >= nearest)) continue;
+                best = candidate;
+                lowestRatio = ratio;
+                nearest = distance;
             }
-            else
-            {
-                ApproachTarget();
-            }
+
+            if (best == null) return;
+            HealTarget = best;
+            EnterHealing();
         }
 
         private void ApproachTarget()
         {
-            if (!IsPotentialTarget(_healTarget))
+            _approachTargetPosition = HealTarget.Movement.Position;
+            // 给寻路终点的到达误差预留空间，入圈就停。
+            var stopRange = Mathf.Max(0.05f, HealRange - Actor.Movement.ArriveDistance);
+            if (!Actor.Movement.MoveIntoRange(_approachTargetPosition, stopRange, stopRange))
             {
-                CancelHeal();
-                return;
-            }
-
-            var targetPosition = (Vector2)_healTarget.transform.position;
-            var selfPosition = Actor.Movement.Position;
-            var distance = Vector2.Distance(selfPosition, targetPosition);
-            if (distance <= healRange)
-            {
-                EnterHealing();
-                return;
-            }
-
-            _approachTargetPosition = targetPosition;
-            // 在治疗范围内选择最近的可站立站位，避免目标贴墙时径向量出的治疗点不可走。
-            var maxStandDistance = Mathf.Max(0.1f, healRange - 0.05f);
-            if (!Actor.Movement.MoveIntoRange(targetPosition, healStopDistance, maxStandDistance))
-            {
-                CancelHeal();
+                EnterIdle();
                 return;
             }
             SetState(UnitState.ApproachingHealTarget);
             Actor.Presenter.ShowRun();
         }
 
-        private void EnterHealing()
-        {
-            if (!IsPotentialTarget(_healTarget))
-            {
-                CancelHeal();
-                return;
-            }
-
-            Actor.Movement.Stop();
-            SetState(UnitState.Healing);
-            Actor.Presenter.ShowHeal();
-        }
-
         private void TickApproach()
         {
-            if (!IsPotentialTarget(_healTarget))
+            if (!CanHeal(HealTarget))
             {
-                CancelHeal();
+                EnterIdle();
                 return;
             }
-
-            var targetPosition = (Vector2)_healTarget.transform.position;
-            if (DistanceToTarget() <= healRange)
+            if (InRange(HealTarget))
             {
                 EnterHealing();
                 return;
             }
 
-            if ((targetPosition - _approachTargetPosition).sqrMagnitude > targetMoveRepathThreshold * targetMoveRepathThreshold)
-            {
+            var offset = HealTarget.Movement.Position - _approachTargetPosition;
+            if (offset.sqrMagnitude > targetMoveRepathThreshold * targetMoveRepathThreshold)
                 ApproachTarget();
-                return;
-            }
-
-            if (!Actor.Movement.IsMoving)
-            {
-                // 已停在治疗距离之外（例如被碰撞体挡住了）。
-                CancelHeal();
-            }
+            else if (!Actor.Movement.IsMoving)
+                EnterIdle();
         }
 
-        private void TickHealing(float deltaTime)
+        private void EnterHealing()
         {
-            if (!IsPotentialTarget(_healTarget))
-            {
-                CancelHeal();
-                return;
-            }
-
-            if (DistanceToTarget() > healRange)
-            {
-                ApproachTarget();
-                return;
-            }
-
-            _healTarget.Health.Heal(HealPerSecond * deltaTime);
-            if (_healTarget == null || !_healTarget.IsAlive || _healTarget.Health.IsFull)
-            {
-                CancelHeal();
-            }
+            Actor.Movement.Stop();
+            HealTarget.ActiveHealer = this;
+            SetState(UnitState.Healing);
+            Actor.Movement.FaceTowards(HealTarget.Movement.Position);
+            Actor.Presenter.ShowHeal();
+            var settings = HealingSettings.Instance;
+            if (settings != null) HealTarget.Presenter.ShowHealEffect(settings.HealEffectPrefab);
         }
 
-        private float DistanceToTarget()
+        private void ReleaseTarget()
         {
-            return _healTarget == null
-                ? float.PositiveInfinity
-                : Vector2.Distance(Actor.Movement.Position, _healTarget.transform.position);
+            if (HealTarget != null && HealTarget.ActiveHealer == this)
+            {
+                HealTarget.ActiveHealer = null;
+                HealTarget.Presenter.HideHealEffect();
+            }
+            HealTarget = null;
         }
 
-        private void CancelHeal()
+        private void EnterIdle()
         {
-            _healTarget = null;
+            ReleaseTarget();
             Actor.Movement.Stop();
             SetState(UnitState.Idle);
             Actor.Presenter.ShowIdle();
+            _nextScan = 0f;
+        }
+
+        private void OnDisable()
+        {
+            ReleaseTarget();
+            SetState(UnitState.Idle);
         }
     }
 }

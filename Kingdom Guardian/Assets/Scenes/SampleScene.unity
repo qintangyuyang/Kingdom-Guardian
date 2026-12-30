@@ -3832,6 +3832,7 @@ GameObject:
   - component: {fileID: 942560273}
   - component: {fileID: 942560274}
   - component: {fileID: 942560275}
+  - component: {fileID: 942560276}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -4180,7 +4181,7 @@ MonoBehaviour:
     displayOffset: {x: 3, y: 187}
   - title: "\u6CBB\u7597\u5175"
     role: "\u6218\u5730\u6CBB\u7597"
-    description: "\u4E3A\u53D7\u4F24\u7684\u53CB\u519B\u6301\u7EED\u6062\u590D\u751F\u547D\u3002"
+    description: "\u81EA\u52A8\u6CBB\u7597\u9644\u8FD1\u4E00\u540D\u53D7\u4F24\u7684\u53CB\u519B\u3002"
     prefab: {fileID: 3394608978741752324, guid: f9c7d1b0eb5aa2349aac0bced20e3114, type: 3}
     gold: 120
     wood: 40
@@ -4232,6 +4233,21 @@ MonoBehaviour:
       sprite: {fileID: -1391996350, guid: 8e291cb17f1ca824c9addd83febc771c, type: 3}
     displaySize: 412
     displayOffset: {x: 10, y: 200}
+--- !u!114 &942560276
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 942560267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 984a58479956d664586e49ddc2d8ea55, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  healRange: 3
+  healPerSecond: 5
+  healEffectPrefab: {fileID: 10398198379181366, guid: f1d0ddbce890e084e8d22e74e51908a4, type: 3}
 --- !u!1 &960364172
 GameObject:
   m_ObjectHideFlags: 0

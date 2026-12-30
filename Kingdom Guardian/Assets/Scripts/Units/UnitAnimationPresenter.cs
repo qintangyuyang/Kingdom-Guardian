@@ -20,6 +20,7 @@ namespace KingdomGuardian.Units
         private UnitActor _actor;
         private string _currentStateName;
         private SpriteRenderer _spriteRenderer;
+        private GameObject _healEffect;
         private int _appliedFacingSign;
         private float _hitFlashStart = -1f;
         private Color _colorBeforeHit;
@@ -57,8 +58,25 @@ namespace KingdomGuardian.Units
         public void SetVisible(bool visible)
         {
             EnsureVisualReferences();
-            if (!visible) EndHitFlash();
+            if (!visible)
+            {
+                EndHitFlash();
+                HideHealEffect();
+            }
             if (_spriteRenderer != null) _spriteRenderer.enabled = visible;
+        }
+
+        // 特效帧与士兵共用中心点，光圈已画在脚下。跟随根节点移动，换人时可复用。
+        public void ShowHealEffect(GameObject prefab)
+        {
+            if (_healEffect == null && prefab != null)
+                _healEffect = Instantiate(prefab, transform, false);
+            if (_healEffect != null) _healEffect.SetActive(true);
+        }
+
+        public void HideHealEffect()
+        {
+            if (_healEffect != null) _healEffect.SetActive(false);
         }
 
         public void PlayHitFlash()
@@ -99,6 +117,7 @@ namespace KingdomGuardian.Units
         private void OnDisable()
         {
             EndHitFlash();
+            HideHealEffect();
         }
 
         private void Play(string stateName, bool restart = false, float speed = 1f)

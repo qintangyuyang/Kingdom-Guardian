@@ -33,6 +33,8 @@ namespace KingdomGuardian.Units
         public UnitFaction Faction => faction;
         public Sprite Portrait => portrait;
         public UnitBehaviourBase Behaviour { get; private set; }
+        // 只在实际治疗时占用目标，走近途中的治疗兵不会阻止其他人施救。
+        internal HealerBehaviour ActiveHealer { get; set; }
 
         public UnitHealth Health
         {

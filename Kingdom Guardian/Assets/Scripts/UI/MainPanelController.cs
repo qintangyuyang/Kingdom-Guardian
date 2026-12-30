@@ -50,7 +50,7 @@ namespace KingdomGuardian.UI
             "拖动地图空白区域可以平移视角。",
             "工兵只会采集金矿、树木和羊。",
             "点击石头不会给工兵下达指令。",
-            "治疗兵需要点击受伤的友军进行治疗。",
+            "治疗兵会自动治疗附近友军，离开范围后停止治疗。",
             "发育倒计时结束后，将进入本波战斗阶段。",
         };
 
@@ -373,9 +373,7 @@ namespace KingdomGuardian.UI
             if (unit.Behaviour is HealerBehaviour healer)
             {
                 var target = healer.HealTarget;
-                return target != null && target.IsAlive
-                    ? $"目标：{GetUnitDisplayName(target.Type)}"
-                    : "目标：无";
+                if (target != null && target.IsAlive) return $"目标：{GetUnitDisplayName(target.Type)}";
             }
 
             if (unit.Behaviour != null
@@ -509,7 +507,7 @@ namespace KingdomGuardian.UI
                 case UnitType.Archer:
                     return "弓箭手：点击敌兵射击，空闲时自动警戒。";
                 case UnitType.Monk:
-                    return "治疗：点击受伤友军后会自动接近并持续恢复生命。";
+                    return "治疗：自动救治附近伤兵，也可点击友军指定目标。";
                 case UnitType.Warrior:
                     return "战士：点击敌兵近身斩击，空闲时自动警戒。";
                 case UnitType.Lancer:
